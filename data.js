@@ -13,6 +13,12 @@ window.SITE = {
     x: '',
   },
 
+  // The Visitors page, backed by the visit counter (a Cloudflare Worker; code in ../counter).
+  // Leave `endpoint` empty to show made-up sample data instead, with nothing sent anywhere.
+  visitors: {
+    endpoint: 'https://visit-counter.free-llm-status.workers.dev',
+  },
+
   // The Now box on the front page: [label, text]. Refresh it every month or two.
   now: [
     ['Reading', 'Meditations, by Marcus Aurelius'],

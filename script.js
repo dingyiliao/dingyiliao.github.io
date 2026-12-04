@@ -26,6 +26,10 @@
     get(key) { try { return localStorage.getItem(key); } catch { return null; } },
     set(key, value) { try { localStorage.setItem(key, value); } catch { /* storage unavailable */ } },
   };
+  const session = {
+    get(key) { try { return sessionStorage.getItem(key); } catch { return null; } },
+    set(key, value) { try { sessionStorage.setItem(key, value); } catch { /* storage unavailable */ } },
+  };
   const el = (tag, attrs = {}, text) => {
     const node = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
@@ -71,6 +75,7 @@
     ['reading', 'Reading'],
     ['kitchen', 'Kitchen'],
     ['work', 'Chapters'],
+    ['visitors', 'Visitors'],
   ];
   const PAGE_NAME = Object.fromEntries(PAGES.map(([k, v]) => [`#/${k}`, v]));
 
@@ -484,6 +489,495 @@
   }
 
 
+  /* ───────── Visitors: a globe of where people drop in from ───────── */
+
+  // Made-up visits for the preview, until the counter is live. [city, country, lat, lon, weight]
+  const SAMPLE_CITIES = [
+    ['Shanghai', 'CN', 31.23, 121.47, 30], ['Beijing', 'CN', 39.9, 116.4, 26], ['Shenzhen', 'CN', 22.54, 114.06, 16],
+    ['Hangzhou', 'CN', 30.27, 120.16, 14], ['Guangzhou', 'CN', 23.13, 113.26, 10], ['Chengdu', 'CN', 30.57, 104.07, 9],
+    ['Nanjing', 'CN', 32.06, 118.8, 7], ['Wuhan', 'CN', 30.59, 114.31, 6], ['Xi’an', 'CN', 34.34, 108.94, 5],
+    ['Hong Kong', 'HK', 22.32, 114.17, 9], ['Taipei', 'TW', 25.03, 121.57, 6], ['Singapore', 'SG', 1.35, 103.82, 10],
+    ['Tokyo', 'JP', 35.68, 139.69, 9], ['Seoul', 'KR', 37.57, 126.98, 5], ['Bangkok', 'TH', 13.76, 100.5, 2],
+    ['Kuala Lumpur', 'MY', 3.14, 101.69, 2], ['Jakarta', 'ID', -6.21, 106.85, 2], ['Bengaluru', 'IN', 12.97, 77.59, 5],
+    ['Mumbai', 'IN', 19.08, 72.88, 3], ['Dubai', 'AE', 25.2, 55.27, 2], ['Tel Aviv', 'IL', 32.09, 34.78, 2],
+    ['San Francisco', 'US', 37.77, -122.42, 18], ['Seattle', 'US', 47.61, -122.33, 7], ['Los Angeles', 'US', 34.05, -118.24, 6],
+    ['New York', 'US', 40.71, -74.01, 12], ['Boston', 'US', 42.36, -71.06, 6], ['Austin', 'US', 30.27, -97.74, 4],
+    ['Chicago', 'US', 41.88, -87.63, 4], ['Toronto', 'CA', 43.65, -79.38, 5], ['Vancouver', 'CA', 49.28, -123.12, 4],
+    ['Mexico City', 'MX', 19.43, -99.13, 2], ['São Paulo', 'BR', -23.55, -46.63, 2], ['Buenos Aires', 'AR', -34.6, -58.38, 1],
+    ['London', 'GB', 51.51, -0.13, 10], ['Dublin', 'IE', 53.35, -6.26, 2], ['Paris', 'FR', 48.86, 2.35, 5],
+    ['Berlin', 'DE', 52.52, 13.4, 5], ['Amsterdam', 'NL', 52.37, 4.9, 4], ['Zurich', 'CH', 47.38, 8.54, 3],
+    ['Stockholm', 'SE', 59.33, 18.07, 2], ['Madrid', 'ES', 40.42, -3.7, 2], ['Lisbon', 'PT', 38.72, -9.14, 2],
+    ['Warsaw', 'PL', 52.23, 21.01, 1], ['Istanbul', 'TR', 41.01, 28.98, 1], ['Cape Town', 'ZA', -33.92, 18.42, 1],
+    ['Nairobi', 'KE', -1.29, 36.82, 1], ['Lagos', 'NG', 6.52, 3.38, 1], ['Sydney', 'AU', -33.87, 151.21, 5],
+    ['Melbourne', 'AU', -37.81, 144.96, 3], ['Auckland', 'NZ', -36.85, 174.76, 1], ['Reykjavík', 'IS', 64.15, -21.94, 0.5],
+  ];
+  // In the preview, "you" is a guess from the browser's time zone. The live counter uses Cloudflare's guess.
+  const TZ_SPOTS = {
+    'Asia/Shanghai': [31.2, 121.5], 'Asia/Chongqing': [29.6, 106.5], 'Asia/Urumqi': [43.8, 87.6],
+    'Asia/Hong_Kong': [22.3, 114.2], 'Asia/Macau': [22.2, 113.5], 'Asia/Taipei': [25, 121.6],
+    'Asia/Tokyo': [35.7, 139.7], 'Asia/Seoul': [37.6, 127], 'Asia/Singapore': [1.35, 103.8],
+    'Asia/Kuala_Lumpur': [3.1, 101.7], 'Asia/Bangkok': [13.8, 100.5], 'Asia/Jakarta': [-6.2, 106.8],
+    'Asia/Manila': [14.6, 121], 'Asia/Ho_Chi_Minh': [10.8, 106.6], 'Asia/Saigon': [10.8, 106.6],
+    'Asia/Kolkata': [28.6, 77.2], 'Asia/Calcutta': [28.6, 77.2], 'Asia/Dubai': [25.2, 55.3],
+    'Asia/Jerusalem': [31.8, 35.2], 'Europe/London': [51.5, -0.1], 'Europe/Dublin': [53.3, -6.3],
+    'Europe/Paris': [48.9, 2.4], 'Europe/Berlin': [52.5, 13.4], 'Europe/Amsterdam': [52.4, 4.9],
+    'Europe/Brussels': [50.8, 4.4], 'Europe/Madrid': [40.4, -3.7], 'Europe/Lisbon': [38.7, -9.1],
+    'Europe/Rome': [41.9, 12.5], 'Europe/Zurich': [47.4, 8.5], 'Europe/Vienna': [48.2, 16.4],
+    'Europe/Stockholm': [59.3, 18.1], 'Europe/Oslo': [59.9, 10.8], 'Europe/Copenhagen': [55.7, 12.6],
+    'Europe/Helsinki': [60.2, 24.9], 'Europe/Warsaw': [52.2, 21], 'Europe/Prague': [50.1, 14.4],
+    'Europe/Istanbul': [41, 29], 'Europe/Moscow': [55.8, 37.6], 'America/New_York': [40.7, -74],
+    'America/Toronto': [43.7, -79.4], 'America/Chicago': [41.9, -87.6], 'America/Denver': [39.7, -105],
+    'America/Phoenix': [33.4, -112.1], 'America/Los_Angeles': [34.1, -118.2], 'America/Vancouver': [49.3, -123.1],
+    'America/Mexico_City': [19.4, -99.1], 'America/Sao_Paulo': [-23.6, -46.6], 'America/Argentina/Buenos_Aires': [-34.6, -58.4],
+    'America/Bogota': [4.7, -74.1], 'America/Lima': [-12, -77], 'America/Santiago': [-33.4, -70.7],
+    'Australia/Sydney': [-33.9, 151.2], 'Australia/Melbourne': [-37.8, 145], 'Australia/Brisbane': [-27.5, 153],
+    'Australia/Perth': [-31.95, 115.9], 'Pacific/Auckland': [-36.8, 174.8], 'Africa/Johannesburg': [-26.2, 28],
+    'Africa/Lagos': [6.5, 3.4], 'Africa/Nairobi': [-1.3, 36.8], 'Africa/Cairo': [30, 31.2],
+  };
+  const POLL_MS = 20000;
+  const LOG_MAX = 8;
+  const TOP_MAX = 6;
+  const TOP_FILLS = ['pat-0', 'pat-1', 'pat-2', 'pat-3', 'pat-4', 'pat-5'];
+
+  const regionNames = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch { return null; } })();
+  const countryName = code => {
+    if (!code) return 'Somewhere';
+    try { return (regionNames && regionNames.of(code)) || code; } catch { return code; }
+  };
+  const placeName = p => (p.city ? `${p.city}, ${countryName(p.country)}` : countryName(p.country));
+  const placeKey = p => (p.city ? `${p.country}|${p.city}` : `${p.country}|${Math.round(p.lat)},${Math.round(p.lon)}`);
+  const fmtInt = n => Math.round(n).toLocaleString('en-US');
+  const fmtClock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const fmtDay = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+  const plural = (n, one, many) => `${fmtInt(n)} ${n === 1 ? one : many}`;
+  const listJoin = items => {
+    try { return new Intl.ListFormat('en', { type: 'conjunction' }).format(items); } catch { return items.join(', '); }
+  };
+  function ago(t) {
+    const s = Math.max(0, (Date.now() - t) / 1000);
+    if (s < 45) return 'just now';
+    if (s < 3600) return `${Math.max(1, Math.round(s / 60))} min ago`;
+    if (s < 86400) return `${plural(Math.round(s / 3600), 'hour', 'hours')} ago`;
+    return fmtDay.format(t);
+  }
+
+  // Everything the page draws, in one shape, whether it came from the counter or the sample:
+  // { total, today, places: [{ key, city, country, lat, lon, n }], recent: [{ key, city, country, lat, lon, t }], you }
+  function normalizeStats(d) {
+    const num = v => (Number.isFinite(+v) ? +v : 0);
+    const spot = p => (p && Number.isFinite(+p.lat) && Number.isFinite(+p.lon) && (p.lat !== null && p.lon !== null)
+      ? { city: String(p.city || ''), country: String(p.country || '').toUpperCase(), lat: +p.lat, lon: +p.lon }
+      : null);
+    const places = new Map();
+    for (const raw of d.places || []) {
+      const s = spot(raw);
+      if (!s) continue;
+      const key = placeKey(s);
+      const known = places.get(key);
+      if (known) known.n += Math.max(1, num(raw.n));
+      else places.set(key, { ...s, key, n: Math.max(1, num(raw.n)) });
+    }
+    const recent = (d.recent || [])
+      .map(v => { const s = spot(v); return s && { ...s, key: placeKey(s), t: num(v.t), id: num(v.id) }; })
+      .filter(Boolean)
+      .sort((a, b) => b.id - a.id || b.t - a.t);
+    const you = spot(d.you);
+    const list = [...places.values()];
+    return { total: Math.max(num(d.total), list.reduce((s, p) => s + p.n, 0)), today: num(d.today), places: list, recent, you };
+  }
+
+  function sampleSource() {
+    const r = seeded(20261204);
+    const spots = SAMPLE_CITIES.map(([city, country, lat, lon, w]) => ({ city, country, lat, lon, w }));
+    const weight = spots.reduce((s, c) => s + c.w, 0);
+    const pick = rand => {
+      let x = rand() * weight;
+      for (const s of spots) { x -= s.w; if (x <= 0) return s; }
+      return spots[0];
+    };
+    const bare = ({ w, ...s }) => s;
+    const places = spots.map(s => ({ ...bare(s), n: Math.max(1, Math.round(s.w / weight * 4200 * (0.7 + r() * 0.6))) }));
+    let t = Date.now() - 40000;
+    const recent = Array.from({ length: LOG_MAX }, () => {
+      const v = { ...bare(pick(r)), t };
+      t -= (2 + r() * 9) * 60000;
+      return v;
+    });
+    let tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* no Intl */ }
+    const here = TZ_SPOTS[tz];
+    const you = here && { lat: here[0], lon: here[1], city: tz.split('/').pop().replace(/_/g, ' ') };
+    return {
+      sample: true,
+      load: () => Promise.resolve(normalizeStats({ today: 28 + Math.floor(r() * 30), places, recent, you })),
+      // A made-up visit every few seconds while the page is open.
+      live(onVisit) {
+        let timer = 0;
+        const next = () => {
+          timer = setTimeout(() => {
+            if (!document.hidden) {
+              const s = bare(pick(Math.random));
+              onVisit({ ...s, key: placeKey(s), t: Date.now() });
+            }
+            next();
+          }, 3000 + Math.random() * 7000);
+        };
+        next();
+        return () => clearTimeout(timer);
+      },
+    };
+  }
+
+  /* The visit counter (counter/ next to this repo), once SITE.visitors.endpoint is set.
+   *   POST /hit    counts this visit; GET /stats reads the numbers. Both answer
+   *   { total, today, places: [{ city, country, lat, lon, n }], recent: [{ id, t, city, country, lat, lon }], you }
+   * where country is an ISO code, t is in ms, and `you` is the caller's own approximate spot. */
+  const ENDPOINT = String((SITE.visitors || {}).endpoint || '').replace(/\/+$/, '');
+  const getJSON = (path, method = 'GET') => fetch(`${ENDPOINT}${path}`, { method, cache: 'no-store' })
+    .then(res => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))));
+  let firstStats = null, firstAt = 0;
+  function countVisit() {
+    if (!ENDPOINT) return null;
+    if (!firstStats) {
+      // Once per browser session: reloading or moving between pages doesn't count again.
+      // (The counter also ignores the same visitor for 30 minutes.)
+      const fresh = !session.get('visit-counted');
+      firstAt = Date.now();
+      firstStats = getJSON(fresh ? '/hit' : '/stats', fresh ? 'POST' : 'GET')
+        .then(d => { if (fresh) session.set('visit-counted', '1'); return d; });
+      firstStats.catch(() => { firstStats = null; });
+    }
+    return firstStats;
+  }
+
+  function remoteSource() {
+    let last = 0;   // id of the newest visit on screen
+    return {
+      sample: false,
+      // Reuse the numbers fetched when the site opened, unless they have gone stale since.
+      load: () => countVisit()
+        .then(d => (Date.now() - firstAt > POLL_MS / 2 ? getJSON('/stats') : d))
+        .then(d => {
+          const s = normalizeStats(d);
+          last = s.recent.length ? s.recent[0].id : 0;
+          return s;
+        }),
+      // Poll, then play new visits out one by one across the next interval rather than in a lump.
+      // Polling pauses while the tab is in the background.
+      live(onVisit, onSync) {
+        let timer = 0, stopped = false;
+        const later = [];
+        const poll = () => {
+          if (document.hidden) { timer = setTimeout(poll, POLL_MS); return; }
+          getJSON('/stats')
+            .then(d => {
+              if (stopped) return;
+              const s = normalizeStats(d);
+              const fresh = s.recent.filter(v => v.id > last).reverse();
+              if (fresh.length) last = fresh[fresh.length - 1].id;
+              const gap = Math.min(4000, POLL_MS / (fresh.length + 1));
+              fresh.forEach((v, i) => later.push(setTimeout(() => onVisit(v), gap * (i + 1))));
+              later.push(setTimeout(() => onSync(s), gap * (fresh.length + 1)));
+            })
+            .catch(() => { /* try again next time */ })
+            .finally(() => { if (!stopped) timer = setTimeout(poll, POLL_MS); });
+        };
+        timer = setTimeout(poll, POLL_MS);
+        return () => { stopped = true; clearTimeout(timer); later.forEach(clearTimeout); };
+      },
+    };
+  }
+
+  function createVisitors(host) {
+    if (!host) return { setActive() {} };
+    const source = ENDPOINT ? remoteSource() : sampleSource();
+    let ui = null, globe = null, state = null, countries = new Map();
+    let active = false, stopLive = null, clock = 0;
+    let held = null;            // what the lens shows instead of the latest visit: { kind: 'place' | 'country', key }
+    const rows = new Map();     // country code → its row in Top countries
+
+    function build() {
+      const head = el('div', { class: 'figure-head' });
+      const status = el('span', { class: `fig-status${source.sample ? ' sample' : ''}` }, source.sample ? 'Sample data' : 'Live');
+      head.append(el('span', { class: 'fig-label' }, 'Globe'), el('span', { class: 'figure-rule', 'aria-hidden': 'true' }), status);
+
+      const canvas = el('canvas', { class: 'globe', tabindex: '0', role: 'img', 'aria-label': 'A globe of where visitors come from. Loading.' });
+      const legend = el('ul', { class: 'tl-legend vis-legend', 'aria-hidden': 'true' });
+      legend.innerHTML = '<li><span class="key key-city"></span>a city; bigger means more visits</li>'
+        + `<li><span class="key key-you"></span>you, ${source.sample ? 'going by your time zone' : 'roughly'}</li>`
+        + '<li class="vis-hint">Drag to spin</li>';
+      const stage = el('div', { class: 'vis-stage' });
+      stage.append(canvas, legend);
+
+      const total = el('p', { class: 'vis-num' }, '–');
+      const totalBox = el('div', { class: 'vis-total' });
+      totalBox.append(el('p', { class: 'vis-k' }, 'Total visits'), total);
+      const facts = el('dl', { class: 'vis-facts' });
+      const fact = label => {
+        const row = el('div');
+        const dd = el('dd', {}, '–');
+        row.append(el('dt', {}, label), dd);
+        facts.append(row);
+        return dd;
+      };
+      const today = fact('Today'), nations = fact('Countries'), cities = fact('Cities');
+      const lens = el('div', { class: 'vis-lens' });
+      const kicker = el('p', { class: 'lens-kicker' }, 'Latest visit');
+      const title = el('p', { class: 'lens-title' }, 'Loading…');
+      const meta = el('p', { class: 'lens-meta' }, '');
+      lens.append(kicker, title, meta);
+      const side = el('div', { class: 'vis-side' });
+      side.append(totalBox, facts, lens);
+
+      const body = el('div', { class: 'vis-body' });
+      body.append(stage, side);
+      const fig = el('figure', { class: 'vis-figure' });
+      fig.append(head, body);
+
+      const panel = (label, list) => {
+        const sec = el('section', { class: 'vis-panel' });
+        sec.append(el('h2', {}, label), list);
+        return sec;
+      };
+      const log = el('ol', { class: 'vis-log' });
+      const top = el('ol', { class: 'vis-top' });
+      const lists = el('div', { class: 'vis-lists' });
+      lists.append(panel('Recent visits', log), panel('Top countries', top));
+
+      const note = el('p', { class: 'vis-note' }, source.sample
+        ? 'These numbers are made up, to show how the page will work; the real counter isn’t switched on yet. The “you” mark is a guess from your time zone, and nothing about you is sent anywhere.'
+        : 'Each visit is counted once per browser session. Locations are city-level guesses from Cloudflare, and no IP addresses or cookies are kept.');
+
+      host.replaceChildren(fig, lists, note);
+      ui = { status, canvas, total, today, nations, cities, lens, kicker, title, meta, log, top };
+      globe = typeof window.createGlobe === 'function'
+        ? window.createGlobe(canvas, { onPick: p => hold(p && { kind: 'place', key: p.key }) })
+        : null;
+    }
+
+    /* ── drawing the numbers ── */
+
+    const share = n => {
+      const pct = state.total ? n / state.total * 100 : 0;
+      return `${pct < 10 ? pct.toFixed(1) : Math.round(pct)}% of all`;
+    };
+
+    function renderTotals(animate) {
+      const s = fmtInt(state.total);
+      const prev = ui.total.dataset.v || '';
+      const flip = animate && !reduceMotion.matches;
+      const digits = [...s].map((ch, i) => {
+        const span = el('span', { 'aria-hidden': 'true' }, ch);
+        if (flip && /\d/.test(ch) && prev[prev.length - s.length + i] !== ch) span.className = 'flip';
+        return span;
+      });
+      ui.total.replaceChildren(el('span', { class: 'vh' }, s), ...digits);
+      ui.total.dataset.v = s;
+      ui.today.textContent = fmtInt(state.today);
+      ui.nations.textContent = fmtInt(countries.size);
+      ui.cities.textContent = fmtInt(state.places.length);
+    }
+
+    function tallyCountries() {
+      const m = new Map();
+      for (const p of state.places) {
+        const c = m.get(p.country) || { code: p.country, n: 0, places: [] };
+        c.n += p.n;
+        c.places.push(p);
+        m.set(p.country, c);
+      }
+      for (const c of m.values()) c.places.sort((a, b) => b.n - a.n);
+      countries = new Map([...m.values()].sort((a, b) => b.n - a.n || a.code.localeCompare(b.code)).map(c => [c.code, c]));
+    }
+
+    function makeRow(code) {
+      const li = el('li');
+      const btn = el('button', { type: 'button', class: 'vis-country' });
+      const name = el('span', { class: 'name' });
+      const bar = el('span', { class: 'bar', 'aria-hidden': 'true' });
+      const fill = el('span', { class: 'fill' });
+      const n = el('span', { class: 'n' });
+      bar.append(fill);
+      btn.append(el('span', { class: 'cur', 'aria-hidden': 'true' }, '>'), name, bar, n);
+      li.append(btn);
+      const show = () => hold({ kind: 'country', key: code });
+      const hide = () => { if (held && held.kind === 'country' && held.key === code) hold(null); };
+      btn.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(); });
+      btn.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && document.activeElement !== btn) hide(); });
+      btn.addEventListener('focus', show);
+      btn.addEventListener('blur', hide);
+      btn.addEventListener('click', () => {
+        show();
+        const c = countries.get(code);
+        if (c && globe) globe.focus(c.places[0].lat, c.places[0].lon);
+      });
+      const row = { li, btn, name, fill, n };
+      rows.set(code, row);
+      return row;
+    }
+
+    function renderTop() {
+      const all = [...countries.values()];
+      const shown = all.slice(0, TOP_MAX), rest = all.slice(TOP_MAX);
+      const max = shown.length ? shown[0].n : 1;
+      const next = shown.map((c, i) => {
+        const row = rows.get(c.code) || makeRow(c.code);
+        const name = countryName(c.code);
+        row.name.textContent = name;
+        row.fill.className = `fill ${TOP_FILLS[i % TOP_FILLS.length]}`;
+        row.fill.style.width = `${Math.max(3, c.n / max * 100)}%`;
+        row.n.textContent = fmtInt(c.n);
+        row.btn.setAttribute('aria-label', `${name}: ${plural(c.n, 'visit', 'visits')} from ${plural(c.places.length, 'city', 'cities')}. Show on the globe.`);
+        return row.li;
+      });
+      for (const code of [...rows.keys()]) if (!shown.some(c => c.code === code)) rows.delete(code);
+      if (rest.length) {
+        const li = el('li', { class: 'vis-rest' });
+        li.append(
+          el('span', { class: 'name' }, `${plural(rest.length, 'more country', 'more countries')}`),
+          el('span', { class: 'n' }, fmtInt(rest.reduce((s, c) => s + c.n, 0))));
+        next.push(li);
+      }
+      // Only rebuild the list when the order changes, so a focused row keeps its focus.
+      const now = [...ui.top.children];
+      const same = now.length === next.length && next.every((li, i) => li === now[i] || (li.classList.contains('vis-rest') && now[i].classList.contains('vis-rest')));
+      if (same) { if (rest.length) now[now.length - 1].replaceWith(next[next.length - 1]); }
+      else ui.top.replaceChildren(...next);
+    }
+
+    function logRow(v, fresh) {
+      const li = el('li', fresh ? { class: 'fresh' } : {});
+      li.append(
+        el('time', { datetime: new Date(v.t).toISOString() }, fmtClock.format(v.t)),
+        el('span', { class: 'place' }, placeName(v)));
+      return li;
+    }
+
+    function setLens(kicker, title, meta, on) {
+      ui.kicker.textContent = kicker;
+      ui.title.textContent = title;
+      ui.meta.textContent = meta;
+      ui.lens.classList.toggle('on', on);
+    }
+
+    function renderLens() {
+      if (!ui || !state) return;
+      if (held && held.kind === 'place') {
+        const p = state.places.find(x => x.key === held.key);
+        if (p) return setLens('Up close', placeName(p), `${plural(p.n, 'visit', 'visits')} · ${share(p.n)}`, true);
+      }
+      if (held && held.kind === 'country') {
+        const c = countries.get(held.key);
+        if (c) return setLens('Country', countryName(c.code), `${plural(c.n, 'visit', 'visits')} from ${plural(c.places.length, 'city', 'cities')} · ${share(c.n)}`, true);
+      }
+      const v = state.recent[0];
+      if (!v) return setLens('Latest visit', 'No one yet.', 'Be the first.', false);
+      setLens('Latest visit', placeName(v), `${ago(v.t)}${v.no ? ` · visit #${fmtInt(v.no)}` : ''}`, Date.now() - v.t < 60000);
+    }
+
+    function hold(next) {
+      held = next;
+      if (globe) {
+        const c = next && next.kind === 'country' ? countries.get(next.key) : null;
+        globe.mark(c ? c.places.map(p => p.key) : []);
+      }
+      renderLens();
+    }
+
+    function describe() {
+      const top = [...countries.values()].slice(0, 3).map(c => countryName(c.code));
+      ui.canvas.setAttribute('aria-label', `A globe of where visitors come from: ${plural(state.places.length, 'city', 'cities')} in ${plural(countries.size, 'country', 'countries')}.`
+        + (top.length ? ` Most visits come from ${listJoin(top)}.` : ''));
+    }
+
+    function renderAll(animate) {
+      tallyCountries();
+      globe?.setPlaces(state.places);
+      globe?.setYou(state.you);
+      renderTotals(animate);
+      renderTop();
+      ui.log.replaceChildren(...state.recent.slice(0, LOG_MAX).map(v => logRow(v, false)));
+      renderLens();
+      describe();
+    }
+
+    /* ── live ── */
+
+    // A new visit. From the sample it hasn't been counted yet; from the counter it has,
+    // but the totals only catch up at the next sync, so count it here too.
+    function arrive(v) {
+      if (!state) return;
+      let p = state.places.find(x => x.key === v.key);
+      if (p) p.n += 1;
+      else { p = { key: v.key, city: v.city, country: v.country, lat: v.lat, lon: v.lon, n: 1 }; state.places.push(p); }
+      state.total += 1;
+      state.today += 1;
+      const visit = { ...v, no: state.total };
+      state.recent.unshift(visit);
+      if (state.recent.length > 40) state.recent.length = 40;
+      tallyCountries();
+      globe?.setPlaces(state.places);
+      globe?.ping(p.key);
+      renderTotals(true);
+      renderTop();
+      ui.log.prepend(logRow(visit, !reduceMotion.matches));
+      while (ui.log.children.length > LOG_MAX) ui.log.lastElementChild.remove();
+      renderLens();
+      describe();
+    }
+
+    // The counter's own numbers, after the new visits have played out.
+    function sync(s) {
+      if (s.recent.length && state.recent.length && s.recent[0].id === state.recent[0].id) s.recent[0].no = state.recent[0].no;
+      state = s;
+      renderAll(true);
+    }
+
+    function goLive() {
+      if (active && state && !stopLive) stopLive = source.live(arrive, sync);
+    }
+
+    function start() {
+      build();
+      Promise.resolve()
+        .then(() => source.load())
+        .then(d => {
+          state = d;
+          if (state.recent[0]) state.recent[0].no = state.total;
+          const biggest = [...state.places].sort((a, b) => b.n - a.n)[0];
+          const center = state.you || biggest;
+          if (center) globe?.look(center.lat, center.lon);
+          renderAll(false);
+          goLive();
+        })
+        .catch(() => {
+          ui.status.textContent = 'Offline';
+          ui.status.classList.add('sample');
+          setLens('Offline', 'The visit counter didn’t answer.', 'Try again in a little while.', false);
+        });
+    }
+
+    return {
+      setActive(on) {
+        on = !!on;
+        if (on === active) return;
+        active = on;
+        if (on && !ui) start();
+        globe?.setActive(on);
+        if (on) {
+          goLive();
+          renderLens();
+          clock = setInterval(renderLens, 15000);
+        } else {
+          if (stopLive) { stopLive(); stopLive = null; }
+          clearInterval(clock);
+          hold(null);
+        }
+      },
+    };
+  }
+
+
   /* ───────── footer, theme ───────── */
 
   const ICONS = {
@@ -581,6 +1075,8 @@
 
   const timeline = createTimeline(document.getElementById('timeline'), document.getElementById('lens'));
   document.getElementById('replay')?.addEventListener('click', () => timeline.replay());
+  const visitors = createVisitors(document.querySelector('[data-visitors]'));
+  countVisit();
 
   const TITLES = { '': SITE.name || 'Home' };
   for (const [key, label] of PAGES) TITLES[key] = `${label} · ${SITE.name}`;
@@ -597,6 +1093,7 @@
     }
     document.title = TITLES[name];
     if (name === '') timeline.show(); else timeline.reset();
+    visitors.setActive(name === 'visitors');
     if (!first) {
       window.scrollTo(0, 0);
       document.getElementById('content').focus({ preventScroll: true });
