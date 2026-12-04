@@ -4,7 +4,7 @@
 window.SITE = {
   name: 'Xinrui Zhou',
   github: 'xinrui-z',
-  updated: 'Nov 2026', // shown on the Now box and in the footer
+  updated: 'Dec 2026', // shown on the Now box and in the footer
 
   // Footer and contact. Leave a value empty to hide it.
   links: {
@@ -20,6 +20,78 @@ window.SITE = {
     ['Riding', 'Aiming for 20.27 km (12.6 mi) on New Year’s Eve to ring in 2027'],
     ['Thinking', 'Figuring out who I am and what I really want'],
   ],
+
+  // The portrait card at the top of the front page. 64 × 64, "#" = ink, "." = paper.
+  avatar: {
+    title: 'Head chef',
+    alt: 'Pixel-art portrait of Xinrui with long wavy hair, a bow, and a chef’s hat',
+    rows: [
+      '................................................................',
+      '................................................................',
+      '................................................................',
+      '......................................####..####................',
+      '.....................................#....##....#...............',
+      '...................................##............#..............',
+      '..................................#...............#.............',
+      '.......................#####..#####...............#.............',
+      '....................################.............#..............',
+      '..................###################...........#...............',
+      '.................####################..#..#..#..#...............',
+      '...............######################..#..#..#..#...............',
+      '..............#######################...........#...............',
+      '.............####################################...............',
+      '............######.##############################...............',
+      '............####..################################..............',
+      '...........####..##################################.............',
+      '..........#####.###################################.............',
+      '..........####..####################################............',
+      '.........####..#.####################################...........',
+      '.........####.#...###################################...........',
+      '........#######...####################################..........',
+      '........###################...#....###################..........',
+      '.......##################...........##################..........',
+      '.......##################............##################.........',
+      '......##################.............#######################....',
+      '......##################..............########..#########..#....',
+      '.....##################...............########...#######...#....',
+      '.....##################...............########....#...#....#....',
+      '.....##################................#######....#...#....#....',
+      '.....#################.................#######...##...##...#....',
+      '......################..................######..###.#.###..#....',
+      '......###############....................#########.###.#####....',
+      '.....################....................########.#####.####....',
+      '.....###############..................##...#################....',
+      '....###############...###............####..########.#####.......',
+      '...###############....###............####...#############.......',
+      '...###############....###............####....############.......',
+      '..##.############.....###............####....##.##########......',
+      '..##.############.....###............####....##..##########.....',
+      '..###########..##.....###.............##.....#...##########.....',
+      '..###########...#......#.....................#...###########....',
+      '...##########.......#.#.#................#.#.#...###########....',
+      '...##########......#.#.#................#.#.#...############....',
+      '....###########..#..........................###########.####....',
+      '.....##############........................############.####....',
+      '.....##############.......................############..###.....',
+      '.....################...................##############.####.....',
+      '...##.#####################........######################.......',
+      '..##..###################################################.......',
+      '.##...########################....######################........',
+      '.#...#####################.###....####.###############.##.......',
+      '.#..#####################.#####...#####.##############..#.......',
+      '.#.#####################.#####.###.#####.##############..##.....',
+      '.#######################.###.#.....#.###.###############..##....',
+      '..#####################.####.#.....#.####.###############..##...',
+      '.#####################.#####.#.....#.#####.###############..#...',
+      '.####################.#####.##.....##.####.################.#...',
+      '.####.##############.#####.###.....###.####.#################...',
+      '.####.#############.######.###.....###.#####.###############....',
+      '..###.############.#######.###.....###.######.########.####.....',
+      '..################.######.####.....####.######.#######.####.....',
+      '...###.##########.######.#####.....#####.#####.######.####......',
+      '.....#..########.#######.#####.....#####.######.####..###.......',
+    ],
+  },
 
   // `original` is the Chinese title, shown under the English one.
   reading: [
@@ -39,10 +111,13 @@ window.SITE = {
 };
 
 /*
- * The timeline on the front page.
+ * The timeline on the front page, and the Chapters page.
  * - Time runs left to right, from `start` to today.
  * - Each chapter (`limbs`) is a bar from `start` to `end` ('now' keeps it open).
  *   Its leaves are the small ticks above the bar. `more` links the chapter to a page.
+ * - `page` is how the chapter reads on the Chapters page (newest first):
+ *   `label` and `title` form the heading, `when` sits under it, then `text`, then an optional
+ *   `list` of [when, text] rows.
  * - Vines are long-running habits, drawn as dashed lines under the axis. They began before
  *   `start`, so they run off the left edge.
  * - Marks are personal bests, pinned to a habit line on the day they happened.
@@ -55,6 +130,15 @@ window.LIFE = {
     {
       key: 'university', name: 'College', start: '2020-09-01', end: '2024-06-30', span: '2020–2024', more: '#/work',
       blurb: 'Four years of college, with research, competitions, and engineering projects along the way.',
+      page: {
+        label: '2020–2024', title: 'College', when: 'Sep 2020 – Jun 2024',
+        text: 'Four years of classes, with plenty going on outside them.',
+        list: [
+          ['2021–2023', 'Research and academic competitions'],
+          ['2021–2024', 'Engineering projects, from algorithms to full-stack apps'],
+          ['Nov 2023 – Jun 2024', 'More research, plus an internship at an AI lab'],
+        ],
+      },
       leaves: [
         { title: 'Research and competitions', year: '2021–2023', text: 'My first research projects and a few academic competitions, on top of classes.' },
         { title: 'Engineering projects', year: '2021–2024', text: 'Everything from algorithms to full-stack apps.' },
@@ -64,6 +148,10 @@ window.LIFE = {
     {
       key: 'founding', name: 'AI startup', start: '2024-07-01', end: '2024-12-31', span: 'Jul – Dec 2024', more: '#/work',
       blurb: 'I co-founded a startup building consumer apps on top of large language models.',
+      page: {
+        label: '2024', title: 'A startup I co-founded', when: 'Jul – Dec 2024',
+        text: 'A short, intense run building consumer apps on top of large language models with a small team. It taught me a lot about pace, uncertainty, and how fast an idea changes once real people start using it.',
+      },
       leaves: [
         { title: 'Co-founder', year: 'Jul – Dec 2024', text: 'Consumer AI apps, and everything that comes with putting them in front of real people.' },
         { title: 'Product, people, and growth', year: 'Jul – Dec 2024', text: 'Early-stage work: a bit of everything, all at once.' },
@@ -72,6 +160,10 @@ window.LIFE = {
     {
       key: 'pause', name: 'Time off', start: '2025-01-01', end: '2025-06-30', span: 'Jan – Jun 2025', more: '#/work',
       blurb: 'Six months off to rest, reflect, and reset.',
+      page: {
+        label: '2025', title: 'A pause', when: 'Jan – Jun 2025',
+        text: 'Six months off after the startup, to rest, reflect, and see what still mattered once things got quiet.',
+      },
       leaves: [
         { title: 'Six months off', year: 'Jan – Jun 2025', text: 'After the startup, I took six months off to rest and rethink what I wanted. I came back with a clearer sense of direction.' },
       ],
@@ -80,6 +172,10 @@ window.LIFE = {
       // Kept deliberately vague: no company names, no projects.
       key: 'now', name: 'Product & operations', start: '2025-07-01', end: 'now', span: 'Jul 2025 – now', more: '#/work',
       blurb: 'Operations, product, and developer relations at AI startups.',
+      page: {
+        label: '2025–now', title: 'Product & operations', when: 'Jul 2025 – now',
+        text: 'Operations, product, and developer relations at AI startups.',
+      },
       leaves: [
         { title: 'Operations, product, and DevRel', year: 'Jul 2025 – now', text: 'A mix of operations, product, and developer relations at AI startups.' },
       ],
@@ -87,7 +183,7 @@ window.LIFE = {
   ],
 
   vines: [
-    { label: 'fitness', title: 'Fitness', text: 'I’ve been working out for years, since well before this timeline starts.' },
+    { label: 'fitness', title: 'Fitness', text: 'I’ve been working out at the gym for years, since well before this timeline starts.' },
     { label: 'cooking', title: 'Cooking', text: 'Mostly Chinese food, plus a lot of baking.', more: '#/kitchen' },
     { label: 'cycling', title: 'Cycling', text: 'I’ve been riding a bike for as long as I can remember.' },
     { label: 'walks', title: 'Walking', text: 'Long, unhurried walks. An old habit that stuck.' },
@@ -98,5 +194,12 @@ window.LIFE = {
     { vine: 'fitness', date: '2021-01-03', title: 'Longest run: 8 km', text: 'About 5 miles.' },
     { vine: 'fitness', date: '2022-11-27', title: 'Fastest run: 3:40 per km', text: 'That’s about 5:54 per mile.' },
     { vine: 'cycling', date: '2026-10-06', title: 'Longest ride: 18.04 km', text: 'About 11.2 miles. Next up: 20.27 km on New Year’s Eve to ring in 2027.' },
+    { vine: 'fitness', date: '2026-11-25', title: 'Lowest body fat: 14%', text: 'Years of steady gym work, showing up.' },
+  ],
+
+  // Listed at the bottom of the Chapters page.
+  awards: [
+    'Outstanding Undergraduate Thesis Award, ACF, 2024',
+    'Named a Pioneer Volunteer by the China Foundation for Poverty Alleviation, 2020 and 2021',
   ],
 };

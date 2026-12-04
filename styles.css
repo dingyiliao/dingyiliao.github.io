@@ -50,7 +50,7 @@ a:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
 ::selection { background: var(--ink); color: var(--paper); }
 .mono { font: 400 12px/1.6 var(--mono); color: var(--muted); }
 
-/* Dither patterns. Used by the seal; the timeline has SVG twins. */
+/* Dither patterns. Used by the timeline legend; the timeline itself has SVG twins. */
 .pat-0 { background: var(--ink); }
 .pat-1 { background: repeating-conic-gradient(var(--ink) 0 25%, var(--paper) 0 50%) 0 0 / 4px 4px; }
 .pat-2 { background: repeating-linear-gradient(to bottom, var(--ink) 0 2px, var(--paper) 2px 4px); }
@@ -83,8 +83,7 @@ a:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
 
 .masthead { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding-bottom: 14px; border-bottom: 2px solid var(--ink); }
 .page > .masthead { margin-bottom: 36px; }
-.seal { width: 18px; height: 18px; border: 2px solid var(--ink); flex-shrink: 0; }
-.wordmark { font: 400 17px/1 var(--pixel); text-transform: uppercase; letter-spacing: .04em; text-decoration: none; padding: 3px 4px; }
+.wordmark { margin-left: -4px; font: 400 17px/1 var(--pixel); text-transform: uppercase; letter-spacing: .04em; text-decoration: none; padding: 3px 4px; }
 .site-nav { display: flex; flex-wrap: wrap; gap: 2px; margin-left: auto; }
 .site-nav a {
   display: inline-flex; align-items: center; min-height: 32px; padding: 0 8px;
@@ -97,6 +96,13 @@ a:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
   gap: 32px 56px; align-items: end; padding: 56px 0 44px;
 }
 .hero h1 { margin-top: 14px; font-size: 54px; line-height: 1.06; font-weight: 500; }
+
+/* Portrait card. The screen is always black on white (a small lit display),
+ * so the hair stays dark in dark mode too. */
+.avatar { width: max-content; margin: 0 0 28px; border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); background: var(--paper); }
+.avatar-head { padding: 5px 10px 4px; background: var(--ink); color: var(--paper); font: 400 11px/1.4 var(--pixel); text-transform: uppercase; }
+.avatar-screen { padding: 6px; background: #fff; color: #111; }
+.avatar-screen svg { display: block; width: 128px; height: 128px; fill: currentColor; }
 .intro { margin-top: 20px; max-width: 54ch; color: var(--ink-soft); }
 
 .now { border: 2px solid var(--ink); }

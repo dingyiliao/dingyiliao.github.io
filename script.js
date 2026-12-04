@@ -47,6 +47,24 @@
     return `<svg class="px" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
   }
 
+  // Draw a larger bitmap ("#" = ink) as one SVG, merging runs of ink into single rects.
+  function bitmapSVG(rows, label) {
+    const w = rows[0].length, h = rows.length;
+    let rects = '';
+    rows.forEach((row, y) => {
+      for (let x = 0; x < w; x++) {
+        if (row[x] !== '#') continue;
+        let end = x;
+        while (row[end + 1] === '#') end++;
+        rects += `<rect x="${x}" y="${y}" width="${end - x + 1}" height="1"/>`;
+        x = end;
+      }
+    });
+    const node = svgEl('svg', { viewBox: `0 0 ${w} ${h}`, 'shape-rendering': 'crispEdges', role: 'img', 'aria-label': label });
+    node.innerHTML = rects;
+    return node;
+  }
+
   // Pages, in menu order. The key is the hash route.
   const PAGES = [
     ['about', 'About'],
@@ -358,7 +376,6 @@
       const nav = el('nav', { class: 'site-nav', 'aria-label': 'Site' });
       for (const [key, label] of PAGES) nav.append(el('a', { href: `#/${key}`, 'data-page': key }, label));
       head.replaceChildren(
-        el('span', { class: 'seal pat-1', 'aria-hidden': 'true' }),
         el('a', { class: 'wordmark', href: '#/' }, SITE.name || 'Home'),
         nav);
     }
@@ -375,6 +392,18 @@
     }
     const stamp = SITE.updated ? `Updated ${SITE.updated}` : '';
     for (const n of document.querySelectorAll('[data-updated]')) n.textContent = stamp;
+  }
+
+  function renderAvatar() {
+    const card = document.querySelector('[data-avatar]');
+    const a = SITE.avatar;
+    if (!card) return;
+    if (!a || !(a.rows || []).length) { card.remove(); return; }
+    const head = el('div', { class: 'avatar-head' });
+    head.append(el('span', {}, a.title || ''));
+    const screen = el('div', { class: 'avatar-screen' });
+    screen.append(bitmapSVG(a.rows, a.alt || SITE.name || 'Portrait'));
+    card.replaceChildren(head, screen);
   }
 
   function renderPersonalIndexes() {
@@ -411,6 +440,47 @@
       }
       kitchen.replaceChildren(...nodes);
     }
+  }
+
+
+  // The Chapters page, from the same LIFE.limbs that draw the timeline (newest first).
+  function renderChapters() {
+    const host = document.querySelector('[data-chapters]');
+    if (!host) return;
+    const life = window.LIFE || {};
+    const section = (label, title) => {
+      const sec = el('section', { class: 'work-sec' });
+      const h2 = el('h2');
+      h2.append(el('span', { class: 'sec-letter' }, label), document.createTextNode(` ${title}`));
+      sec.append(h2);
+      return sec;
+    };
+    const nodes = (life.limbs || [])
+      .filter(l => l.page)
+      .sort((a, b) => utc(b.start) - utc(a.start))
+      .map(({ page }) => {
+        const sec = section(page.label || '', page.title || '');
+        if (page.when) sec.append(el('p', { class: 'when' }, page.when));
+        if (page.text) sec.append(el('p', {}, page.text));
+        if ((page.list || []).length) {
+          const ul = el('ul', { class: 'entries timeline' });
+          for (const [when, text] of page.list) {
+            const li = el('li');
+            li.append(el('span', { class: 'mono' }, when), document.createTextNode(` ${text}`));
+            ul.append(li);
+          }
+          sec.append(ul);
+        }
+        return sec;
+      });
+    if ((life.awards || []).length) {
+      const sec = section('Awards', 'Recognition');
+      const ul = el('ul', { class: 'entries' });
+      for (const award of life.awards) ul.append(el('li', {}, award));
+      sec.append(ul);
+      nodes.push(sec);
+    }
+    host.replaceChildren(...nodes);
   }
 
 
@@ -503,8 +573,10 @@
   /* ───────── wiring ───────── */
 
   buildMastheads();
+  renderAvatar();
   renderNow();
   renderPersonalIndexes();
+  renderChapters();
   buildFooters();
 
   const timeline = createTimeline(document.getElementById('timeline'), document.getElementById('lens'));

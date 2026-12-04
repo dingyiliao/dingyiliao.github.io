@@ -15,7 +15,9 @@
   <meta property="og:url" content="https://xinrui-z.github.io/">
   <meta name="twitter:card" content="summary">
   <meta property="og:description" content="Books I keep, food I make, and the chapters so far.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23111'/%3E%3Crect x='2' y='2' width='2' height='2' fill='%23fff'/%3E%3Crect x='4' y='4' width='2' height='2' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Pixelify+Sans:wght@400;500;600&family=Silkscreen&display=swap">
@@ -32,6 +34,7 @@
 
       <section class="hero">
         <div class="hero-text">
+          <figure class="avatar" data-avatar></figure>
           <p class="eyebrow">A personal index</p>
           <h1>Hi, I’m Xinrui.</h1>
           <p class="intro">I read history, cook and bake, ride my bike, and take long walks. This is where I keep track of it all.</p>
@@ -124,43 +127,7 @@
       <p class="eyebrow">Chapters</p>
       <h1>Chapters</h1>
       <p class="lede">The big stretches so far, newest first.</p>
-
-      <section class="work-sec">
-        <h2><span class="sec-letter">2025–now</span> Product &amp; operations</h2>
-        <p class="when">Jul 2025 – now</p>
-        <p>Operations, product, and developer relations at AI startups.</p>
-      </section>
-
-      <section class="work-sec">
-        <h2><span class="sec-letter">2025</span> A pause</h2>
-        <p class="when">Jan – Jun 2025</p>
-        <p>Six months off after the startup, to rest, reflect, and see what still mattered once things got quiet.</p>
-      </section>
-
-      <section class="work-sec">
-        <h2><span class="sec-letter">2024</span> A startup I co-founded</h2>
-        <p class="when">Jul – Dec 2024</p>
-        <p>A short, intense run building consumer apps on top of large language models with a small team. It taught me a lot about pace, uncertainty, and how fast an idea changes once real people start using it.</p>
-      </section>
-
-      <section class="work-sec">
-        <h2><span class="sec-letter">2020–2024</span> College</h2>
-        <p class="when">Sep 2020 – Jun 2024</p>
-        <p>Four years of classes, with plenty going on outside them.</p>
-        <ul class="entries timeline">
-          <li><span class="mono">2021–2023</span> Research and academic competitions</li>
-          <li><span class="mono">2021–2024</span> Engineering projects, from algorithms to full-stack apps</li>
-          <li><span class="mono">Nov 2023 – Jun 2024</span> More research, plus an internship at an AI lab</li>
-        </ul>
-      </section>
-
-      <section class="work-sec">
-        <h2><span class="sec-letter">Awards</span> Recognition</h2>
-        <ul class="entries">
-          <li>Outstanding Undergraduate Thesis Award, ACF, 2024</li>
-          <li>Named a Pioneer Volunteer by the China Foundation for Poverty Alleviation, 2020 and 2021</li>
-        </ul>
-      </section>
+      <div data-chapters></div>
       <footer class="footer" data-social></footer>
     </div>
 
