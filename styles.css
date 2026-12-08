@@ -10,6 +10,7 @@
   --pixel: "Silkscreen", "Courier New", monospace;
   --display: "Pixelify Sans", "Silkscreen", ui-monospace, monospace;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --tally: "Jersey 15", "Silkscreen", ui-monospace, monospace; /* the Visitors numbers: pixel, but 5 never reads as S */
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -272,7 +273,7 @@ a:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
 .vis-side { display: flex; flex-direction: column; min-width: 0; }
 .vis-total { padding: 16px 18px 14px; border-bottom: 2px solid var(--ink); }
 .vis-k { font: 400 11px/1.6 var(--pixel); text-transform: uppercase; color: var(--muted); }
-.vis-num { margin-top: 8px; font: 500 56px/1 var(--mono); letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vis-num { margin-top: 8px; font: 400 68px/1 var(--tally); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .vis-num span[aria-hidden] { display: inline-block; }
 .vis-num .flip { animation: flip .6s steps(1); }
 @keyframes flip { 0%, 33% { background: var(--ink); color: var(--paper); } 34%, 66% { background: none; color: inherit; } 67%, 99% { background: var(--ink); color: var(--paper); } }
@@ -281,11 +282,11 @@ a:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
 .vis-facts div { padding: 10px 14px 12px 18px; }
 .vis-facts div + div { border-left: 1px dashed var(--muted); padding-left: 14px; }
 .vis-facts dt { font: 400 10px/1.6 var(--pixel); text-transform: uppercase; color: var(--muted); }
-.vis-facts dd { margin: 2px 0 0; font: 500 24px/1.1 var(--mono); font-variant-numeric: tabular-nums; }
+.vis-facts dd { margin: 2px 0 0; font: 400 29px/1.1 var(--tally); font-variant-numeric: tabular-nums; }
 
 .vis-lens { flex: 1; min-height: 128px; padding: 14px 18px 16px; }
 .vis-lens.on .lens-kicker { background: var(--ink); color: var(--paper); }
-.vis-lens .lens-title { font: 500 19px/1.35 var(--mono); }
+.vis-lens .lens-title { font: 400 24px/1.25 var(--tally); }
 
 .vis-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 32px; align-items: start; }
 .vis-panel { border: 2px solid var(--ink); }
@@ -389,7 +390,7 @@ a:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
   .social a, .theme-toggle { min-width: 44px; height: 44px; }
   .vis-figure { box-shadow: 4px 4px 0 var(--ink); }
   .globe { width: calc(100% - 16px); margin-top: 8px; }
-  .vis-num { font-size: 44px; }
+  .vis-num { font-size: 54px; }
   .vis-facts div { padding-left: 12px; padding-right: 8px; }
   .vis-facts div:first-child { padding-left: 16px; }
   .vis-country, .vis-rest { grid-template-columns: 12px minmax(64px, 7.5em) minmax(0, 1fr) 5.5ch; gap: 8px; font-size: 13px; }
