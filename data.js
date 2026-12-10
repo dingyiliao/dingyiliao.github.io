@@ -19,6 +19,12 @@ window.SITE = {
     endpoint: 'https://visit-counter.free-llm-status.workers.dev',
   },
 
+  // The sky over the front page shows the weather here right now, from Open-Meteo (free, no key).
+  // Each visitor's browser asks for it, sending only these city-level coordinates.
+  // Moved? Change this. Remove it to turn the sky off. Preview any sky with ?weather=rain
+  // (or drizzle, heavy-rain, snow, heavy-snow, storm, fog, cloudy, overcast, clear-night).
+  weather: { place: 'Shanghai', lat: 31.23, lon: 121.47 },
+
   // The Now box on the front page: [label, text]. Refresh it every month or two.
   now: [
     ['Reading', 'Meditations, by Marcus Aurelius'],

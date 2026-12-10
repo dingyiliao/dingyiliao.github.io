@@ -106,7 +106,7 @@ a:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
 .avatar-screen svg { display: block; width: 128px; height: 128px; fill: currentColor; }
 .intro { margin-top: 20px; max-width: 54ch; color: var(--ink-soft); }
 
-.now { border: 2px solid var(--ink); }
+.now { border: 2px solid var(--ink); background: var(--paper); }
 .now-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 12px 5px; background: var(--ink); color: var(--paper); }
 .now-head h2 { font: 400 12px/1.4 var(--pixel); text-transform: uppercase; }
 .now-head span { font: 400 11px/1.4 var(--mono); }
@@ -115,6 +115,18 @@ a:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
 .facts div + div { border-top: 1px dashed var(--muted); }
 .facts dt { font: 400 11px/1.9 var(--pixel); text-transform: uppercase; color: var(--muted); }
 .facts dd { margin: 0; font-size: 13.5px; line-height: 1.6; overflow-wrap: anywhere; }
+
+/* The sky: today's weather where I am, behind the top of the front page (weather.js).
+ * The script sets its height to reach just past the hero; the bottom dithers away. */
+.sky { position: absolute; top: 0; left: 0; right: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.sky canvas { display: block; image-rendering: pixelated; }
+.wx-toggle {
+  margin-left: 4px; padding: 0 2px; border: 0; background: none; color: var(--muted); cursor: pointer;
+  font: 400 10px/1 var(--pixel); text-transform: uppercase; vertical-align: 1px;
+}
+.wx-toggle::before { content: "["; }
+.wx-toggle::after { content: "]"; }
+.wx-toggle:hover { background: var(--ink); color: var(--paper); }
 
 /* The timeline window: the one loud thing on the page. */
 .timeline-figure { margin: 0; border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); background: var(--paper); }

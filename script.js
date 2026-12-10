@@ -1064,6 +1064,123 @@
   }
 
 
+  /* ───────── weather ─────────
+   * The sky over the front page follows the weather where I am (SITE.weather), from Open-Meteo,
+   * and the Now box says what it is. Kept for 30 minutes. ?weather=rain (etc.) previews a sky. */
+  const WEATHER_TTL = 30 * 60 * 1000;
+  const SKY_PREVIEWS = {
+    clear: 0, 'clear-night': 0, cloudy: 2, overcast: 3, fog: 45, drizzle: 53,
+    rain: 63, 'heavy-rain': 65, snow: 73, 'heavy-snow': 75, storm: 95,
+  };
+
+  function loadWeather({ lat, lon }) {
+    const key = `weather:${lat},${lon}`;
+    try {
+      const kept = JSON.parse(store.get(key));
+      if (kept && Date.now() - kept.at < WEATHER_TTL) return Promise.resolve(kept.now);
+    } catch { /* nothing kept */ }
+    const url = 'https://api.open-meteo.com/v1/forecast'
+      + `?latitude=${lat}&longitude=${lon}&timezone=auto`
+      + '&current=temperature_2m,weather_code,is_day,wind_speed_10m,wind_direction_10m';
+    return fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined })
+      .then(res => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
+      .then(data => {
+        const c = data.current || {};
+        if (!Number.isFinite(c.weather_code)) throw new Error('no weather code');
+        const now = {
+          code: c.weather_code, isDay: c.is_day !== 0, temp: c.temperature_2m,
+          windSpeed: c.wind_speed_10m, windDir: c.wind_direction_10m,
+        };
+        store.set(key, JSON.stringify({ at: Date.now(), now }));
+        return now;
+      });
+  }
+
+  function createSky() {
+    const host = document.querySelector('[data-sky]');
+    const cfg = SITE.weather;
+    const list = document.querySelector('[data-now]');
+    if (!host || !list || !window.createWeather || !cfg || !Number.isFinite(+cfg.lat) || !Number.isFinite(+cfg.lon)) {
+      return { setActive() {} };
+    }
+    const sky = window.createWeather(host);
+    const place = cfg.place || '';
+    const lead = place ? `${place} · ` : '';
+
+    // A line in the Now box, so the rain has a caption, and a switch for anyone who'd rather not.
+    const text = el('span', {}, `${lead}looking outside…`);
+    const toggle = el('button', { class: 'wx-toggle', type: 'button', hidden: '' });
+    const row = el('div');
+    const dd = el('dd');
+    dd.append(text, toggle);
+    row.append(el('dt', {}, 'Weather'), dd);
+    list.append(row);
+
+    let enabled = store.get('weather') !== 'off';
+    const paintToggle = () => {
+      toggle.textContent = enabled ? 'hide' : 'show';
+      toggle.setAttribute('aria-label', enabled ? 'Hide the weather drawn behind this page' : 'Show the weather behind this page');
+    };
+    toggle.addEventListener('click', () => {
+      enabled = !enabled;
+      store.set('weather', enabled ? 'on' : 'off');
+      sky.setEnabled(enabled);
+      paintToggle();
+    });
+    sky.setEnabled(enabled);
+    paintToggle();
+
+    // From just under the masthead (nothing falls on the name or the links) to just past the hero;
+    // the last stretch dithers away above the timeline.
+    const home = host.closest('.view');
+    const hero = home.querySelector('.hero');
+    const masthead = home.querySelector('.masthead');
+    const fit = () => {
+      if (home.hidden || !hero) return;
+      const top = masthead ? Math.ceil(masthead.getBoundingClientRect().bottom + window.scrollY) : 0;
+      const bottom = Math.ceil(hero.getBoundingClientRect().bottom + window.scrollY + 48);
+      host.style.top = `${top}px`;
+      host.style.height = `${Math.max(0, bottom - top)}px`;
+    };
+    const ro = new ResizeObserver(fit);
+    for (const node of [hero, masthead]) if (node) ro.observe(node);
+
+    const show = (now, note = '') => {
+      const d = window.createWeather.describe(now.code);
+      if (!d) { text.textContent = place; toggle.hidden = true; return; }
+      const t = Number(now.temp);
+      const temp = Number.isFinite(t) && now.temp !== null ? `${Math.round(t)}°C (${Math.round(t * 9 / 5 + 32)}°F), ` : '';
+      text.textContent = `${lead}${temp}${d.text}${note}`;
+      toggle.hidden = !sky.set(now);
+    };
+
+    const preview = new URLSearchParams(location.search).get('weather');
+    if (preview && Object.hasOwn(SKY_PREVIEWS, preview)) {
+      show({ code: SKY_PREVIEWS[preview], isDay: !preview.endsWith('-night'), windSpeed: 15, windDir: 260 }, ' (preview)');
+    } else {
+      let fetching = false;
+      const refresh = () => {
+        if (fetching || document.hidden) return;
+        fetching = true;
+        loadWeather(cfg)
+          .then(show, () => { if (text.textContent.endsWith('…')) text.textContent = place; })
+          .finally(() => { fetching = false; });
+      };
+      refresh();
+      // Keep it current for anyone who leaves the tab open; the cache keeps this to one call per 30 minutes.
+      setInterval(refresh, 5 * 60 * 1000);
+      document.addEventListener('visibilitychange', refresh);
+    }
+
+    return {
+      setActive(on) {
+        if (on) fit();
+        sky.setActive(on);
+      },
+    };
+  }
+
+
   /* ───────── wiring ───────── */
 
   buildMastheads();
@@ -1077,6 +1194,7 @@
   document.getElementById('replay')?.addEventListener('click', () => timeline.replay());
   const visitors = createVisitors(document.querySelector('[data-visitors]'));
   countVisit();
+  const weather = createSky();
 
   const TITLES = { '': SITE.name || 'Home' };
   for (const [key, label] of PAGES) TITLES[key] = `${label} · ${SITE.name}`;
@@ -1094,6 +1212,7 @@
     document.title = TITLES[name];
     if (name === '') timeline.show(); else timeline.reset();
     visitors.setActive(name === 'visitors');
+    weather.setActive(name === '');
     if (!first) {
       window.scrollTo(0, 0);
       document.getElementById('content').focus({ preventScroll: true });
