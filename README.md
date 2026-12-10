@@ -1,3 +1,50 @@
 # Xinrui Zhou
 
-My personal homepage: https://xinrui-z.github.io
+My personal homepage: **https://xinrui-z.github.io**
+
+A small personal index drawn in 1-bit: black ink on white paper, or white on black in dark mode. Tones come from dither patterns instead of grays, like an old monochrome screen.
+
+## What's on it
+
+- **Timeline.** An interactive chart of chapters, habits and personal bests since 2020.
+- **Now.** What I'm reading, baking, riding and thinking about, plus the live weather where I am.
+- **Sky.** The top of the front page shows the current weather in my city as pixel rain, drizzle, snow, fog, clouds, thunderstorms, or stars on a clear night. Data comes from [Open-Meteo](https://open-meteo.com/).
+- **Reading, Kitchen, Chapters.** A bookshelf, recipes I make, and where I've been.
+- **Visitors.** A dot-matrix globe of where visitors come from, with a live visit counter.
+- A pixel-art portrait, a dark mode switch, and support for reduced motion.
+
+There is no build step and there are no dependencies: plain HTML, CSS and JavaScript.
+
+## Use it for your own site
+
+You're welcome to use this as the starting point for your own homepage.
+
+1. Fork this repo, or copy its files into your own `<username>.github.io` repo.
+2. Replace my content with yours. Almost everything personal lives in [`data.js`](data.js):
+   - `SITE`: your name, links, the Now box, the portrait, books and recipes.
+   - `SITE.weather`: your city and its coordinates. Remove it to turn the sky off.
+   - `SITE.visitors.endpoint`: leave this empty. The page then shows made-up sample data and sends nothing anywhere. (My counter runs on a separate Cloudflare Worker that isn't part of this repo.)
+   - `LIFE`: the chapters, habits and personal bests on the timeline.
+
+   Also update the page text in [`index.html`](index.html): the title, description, About page and links.
+3. Turn on GitHub Pages for the repo, serving from the root of `main`.
+
+To try it locally, run any static file server, for example `python3 -m http.server`, then open http://localhost:8000.
+
+To preview each kind of sky, add `?weather=` to the URL with one of: `rain`, `drizzle`, `heavy-rain`, `snow`, `heavy-snow`, `storm`, `fog`, `cloudy`, `overcast`, `clear-night`.
+
+## Credit
+
+If you build on this, please credit it with a link back. A line in your footer or README is plenty:
+
+```
+Design based on xinrui-z.github.io by Xinrui Zhou (https://github.com/xinrui-z/xinrui-z.github.io)
+```
+
+And if you like it, a ⭐ on [this repo](https://github.com/xinrui-z/xinrui-z.github.io) would make my day.
+
+## License
+
+The code is released under the [MIT License](LICENSE). Keep the copyright notice in your copy.
+
+My personal content is not part of that license and stays mine. That covers my writing, the details in `data.js`, and the pixel portrait. Please replace it with your own.
