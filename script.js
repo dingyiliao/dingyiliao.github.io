@@ -105,6 +105,76 @@
       : { compact: false, W, X0: 204, X1: W - 34, TOP: 52, LANE: 46, AXIS_GAP: 34, V_GAP: 42, V_STEP: 26 };
   }
 
+  /* The little me (SITE.walker) who walks the axis from the start of the timeline to "now" each time
+   * it plays, then stands by the cursor. Drawn in 2 px pixels like the rest; the position snaps to them.
+   * With reduced motion it is simply standing there. Survives rebuilds: a resize mid-walk carries on. */
+  const WALK_PX = 2;
+  const STEP_MS = 160;                 // one frame of the walk
+  function createWalker(sprite) {
+    const frames = (sprite && Array.isArray(sprite.frames) ? sprite.frames : []).filter(f => Array.isArray(f) && f.length);
+    const w = frames.length ? Math.max(...frames.flat().map(r => r.length)) * WALK_PX : 0;
+    const h = frames.length ? Math.max(...frames.map(f => f.length)) * WALK_PX : 0;
+    let node = null, poses = [], from = 0, to = 0, feet = 0;
+    let shown = false, p = 1, walked = 0, ms = 0, raf = 0, last = 0;
+
+    // One frame as runs of ink and paper pixels.
+    function pose(rows) {
+      const g = svgEl('g');
+      rows.forEach((row, y) => {
+        for (let x = 0; x < row.length; x++) {
+          const c = row[x];
+          if (c !== '#' && c !== 'o') continue;
+          let end = x;
+          while (row[end + 1] === c) end++;
+          g.append(svgEl('rect', { class: c === '#' ? 'tl-me-ink' : 'tl-me-paper', x: x * WALK_PX, y: y * WALK_PX, width: (end - x + 1) * WALK_PX, height: WALK_PX }));
+          x = end;
+        }
+      });
+      return g;
+    }
+    function place() {
+      if (!node) return;
+      const x = from + Math.round(p * Math.max(0, to - from) / WALK_PX) * WALK_PX;
+      node.setAttribute('transform', `translate(${x} ${feet - h})`);
+      node.setAttribute('visibility', shown ? 'visible' : 'hidden');
+      const f = p < 1 ? Math.floor(walked / STEP_MS) % poses.length : poses.length - 1;
+      poses.forEach((g, i) => g.setAttribute('visibility', i === f ? 'inherit' : 'hidden'));
+    }
+    function tick(now) {
+      const dt = last ? Math.min(100, now - last) : 0;
+      last = now;
+      walked += dt;
+      p = Math.min(1, p + dt / ms);
+      place();
+      raf = p < 1 ? requestAnimationFrame(tick) : 0;
+    }
+    return {
+      height: h,
+      // Called by each build: where the axis runs and where its feet go, in the SVG's units.
+      mount(layer, x0, x1, y) {
+        if (!frames.length) return;
+        from = x0; to = x1 - w; feet = y;
+        node = svgEl('g', { class: 'tl-me', 'aria-hidden': 'true', 'shape-rendering': 'crispEdges' });
+        poses = frames.map(pose);
+        node.append(...poses);
+        layer.append(node);
+        place();
+      },
+      walk() {
+        if (!frames.length) return;
+        shown = true;
+        cancelAnimationFrame(raf);
+        raf = 0;
+        if (reduceMotion.matches) { p = 1; place(); return; }
+        // Faster across a wide timeline, but never a sprint or a crawl.
+        ms = clamp(Math.max(0, to - from) / 160, 2.5, 5) * 1000;
+        p = 0; walked = 0; last = 0;
+        place();
+        raf = requestAnimationFrame(tick);
+      },
+    };
+  }
+
   function createTimeline(svg, lens) {
     let items = [];          // animated nodes: { node, key, delay }
     let started = null;      // when the first reveal began (performance.now())
@@ -113,6 +183,7 @@
     let lastW = 0;
     let stripTimer = 0;
     const seen = new Set();  // keys already revealed once
+    const walker = createWalker(SITE.walker);
 
     const lensK = lens.querySelector('.lens-kicker');
     const lensT = lens.querySelector('.lens-title');
@@ -172,6 +243,7 @@
       started = performance.now();
       for (const it of items) seen.add(it.key);
       run(items);
+      walker.walk();
     }
 
     function build(data) {
@@ -195,7 +267,9 @@
         .sort((a, b) => a.start - b.start);
       const vines = life.vines || [];
       const marks = life.marks || [];
-      const axisY = TOP + (chapters.length - 1) * LANE + 16 + G.AXIS_GAP;
+      // Room above the axis for the walker: clear of the last bar, and on narrow screens of the names under it.
+      const walkRoom = walker.height ? walker.height + 1 + (G.compact ? 30 : 10) : 0;
+      const axisY = TOP + (chapters.length - 1) * LANE + 16 + Math.max(G.AXIS_GAP, walkRoom);
       const vTop = axisY + G.V_GAP;
       const height = vTop + Math.max(0, vines.length - 1) * G.V_STEP + 22;
       svg.setAttribute('viewBox', `0 0 ${W} ${height}`);
@@ -211,7 +285,7 @@
       svg.append(defs);
 
       const layers = {};
-      for (const name of ['grid', 'rows', 'leaves', 'vines', 'marks', 'now']) {
+      for (const name of ['grid', 'rows', 'leaves', 'vines', 'marks', 'walker', 'now']) {
         layers[name] = svgEl('g', { class: `layer-${name}` });
         svg.append(layers[name]);
       }
@@ -323,6 +397,9 @@
       layers.now.append(nowG);
       track(nowG, 'now', 600);
 
+      // The walker's feet on the axis (2 px thick, centred on axisY); it stops a step short of the cursor.
+      walker.mount(layers.walker, X0, X1 - 3 - 4, axisY - 1);
+
       // Before the first reveal everything waits hidden. After it, only what is new
       // (or still mid-fade) animates; a rebuild never replays what is already on screen.
       if (started === null) { prep(items); if (wantShow) start(); return; }
@@ -369,6 +446,7 @@
         started = performance.now();
         prep(items);
         run(items);
+        walker.walk();
       },
     };
   }

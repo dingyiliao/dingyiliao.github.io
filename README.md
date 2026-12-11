@@ -21,7 +21,7 @@ You're welcome to use this as the starting point for your own homepage.
 
 1. Fork this repo, or copy its files into your own `<username>.github.io` repo.
 2. Replace my content with yours. Almost everything personal lives in [`data.js`](data.js):
-   - `SITE`: your name, links, the Now box, the portrait, books and recipes.
+   - `SITE`: your name, links, the Now box, the portrait, the little walker on the timeline, books and recipes.
    - `SITE.weather`: your city and its coordinates. Remove it to turn the sky off.
    - `SITE.visitors.endpoint`: leave this empty. The page then shows made-up sample data and sends nothing anywhere. (My counter runs on a separate Cloudflare Worker that isn't part of this repo.)
    - `LIFE`: the chapters, habits and personal bests on the timeline.
@@ -47,4 +47,4 @@ And if you like it, a ⭐ on [this repo](https://github.com/xinrui-z/xinrui-z.gi
 
 The code is released under the [MIT License](LICENSE). Keep the copyright notice in your copy.
 
-My personal content is not part of that license and stays mine. That covers my writing, the details in `data.js`, and the pixel portrait. Please replace it with your own.
+My personal content is not part of that license and stays mine. That covers my writing, the details in `data.js`, and the pixel portrait and walker. Please replace it with your own.

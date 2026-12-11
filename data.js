@@ -105,6 +105,52 @@ window.SITE = {
     ],
   },
 
+  // The little me who walks the timeline from its start to "now". Each frame is 12 × 17:
+  // "#" = ink, "o" = paper, "." = see-through. The frames take turns while walking; the last one
+  // is also the standing pose. Remove this to leave the walker out.
+  walker: {
+    frames: [
+      [
+        '...##.##....',
+        '..#oo#oo#...',
+        '.#ooooooo#..',
+        '.#ooooooo#..',
+        '..#ooooo#...',
+        '..#######...',
+        '.#########..',
+        '####oooooo#.',
+        '###ooo#ooo#.',
+        '###ooooooo#.',
+        '####oooo##..',
+        '####.###....',
+        '###.#####...',
+        '##.#######..',
+        '#...#####...',
+        '....#...#...',
+        '...##...##..',
+      ],
+      [
+        '...##.##....',
+        '..#oo#oo#...',
+        '.#ooooooo#..',
+        '.#ooooooo#..',
+        '..#ooooo#...',
+        '..#######...',
+        '.#########..',
+        '####oooooo#.',
+        '###ooo#ooo#.',
+        '###ooooooo#.',
+        '####oooo##..',
+        '####.###....',
+        '###.#####...',
+        '##.#######..',
+        '#...#####...',
+        '.....#.#....',
+        '.....##.##..',
+      ],
+    ],
+  },
+
   // `original` is the Chinese title, shown under the English one.
   reading: [
     { title: 'Red Star Over China', original: '红星照耀中国', author: 'Edgar Snow', note: 'Even in the dead of a northern winter, the heart can bloom like a plum blossom.' },

@@ -188,6 +188,9 @@ a:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
 #timeline .tl-today-line { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 1 3; }
 #timeline .tl-now-cur { fill: var(--ink); animation: blink 1.1s steps(1) infinite; }
 #timeline .tl-now-label { font: 400 10px var(--pixel); text-transform: uppercase; }
+#timeline .tl-me { pointer-events: none; }
+#timeline .tl-me-ink { fill: var(--ink); }
+#timeline .tl-me-paper { fill: var(--paper); }
 @keyframes blink { 50% { opacity: 0; } }
 
 #timeline .ch, #timeline .ch-leaf, #timeline .tl-vine-g, #timeline .tl-mark-g { cursor: pointer; transition: opacity .15s steps(2); }
