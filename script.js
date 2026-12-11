@@ -1088,12 +1088,32 @@
     } catch { return null; }
   }
 
+  // Today's and tomorrow's daylight as [sunrise, sunset] pairs in epoch ms, so day and night can be
+  // told by the clock rather than by a reading that may be hours old. Open-Meteo gives local times
+  // ("2026-12-11T06:38") and the place's UTC offset; the visitor's own time zone plays no part.
+  function daylight(data) {
+    const d = data.daily || {};
+    const offset = Number(data.utc_offset_seconds);
+    if (!Array.isArray(d.sunrise) || !Array.isArray(d.sunset) || !Number.isFinite(offset)) return null;
+    const at = local => Date.parse(`${local}Z`) - offset * 1000;
+    const sun = d.sunrise.map((rise, i) => [at(rise), at(d.sunset[i])])
+      .filter(([rise, set]) => Number.isFinite(rise) && Number.isFinite(set) && rise < set);
+    return sun.length ? sun : null;
+  }
+
+  // Day or night right now: by the kept sunrise and sunset when there are any, else as reported.
+  function isDayNow(now, t = Date.now()) {
+    if (!Array.isArray(now.sun) || !now.sun.length) return now.isDay;
+    return now.sun.some(([rise, set]) => t >= rise && t < set);
+  }
+
   function fetchWeather(cfg) {
     const { lat, lon } = cfg;
     const key = weatherKey(cfg);
     const url = 'https://api.open-meteo.com/v1/forecast'
       + `?latitude=${lat}&longitude=${lon}&timezone=auto`
-      + '&current=temperature_2m,weather_code,is_day,wind_speed_10m,wind_direction_10m';
+      + '&current=temperature_2m,weather_code,is_day,wind_speed_10m,wind_direction_10m'
+      + '&daily=sunrise,sunset&forecast_days=2';
     return fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined })
       .then(res => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
       .then(data => {
@@ -1102,6 +1122,7 @@
         const now = {
           code: c.weather_code, isDay: c.is_day !== 0, temp: c.temperature_2m,
           windSpeed: c.wind_speed_10m, windDir: c.wind_direction_10m,
+          sun: daylight(data),
         };
         store.set(key, JSON.stringify({ at: Date.now(), now }));
         return now;
@@ -1163,7 +1184,7 @@
       const t = Number(now.temp);
       const temp = Number.isFinite(t) && now.temp !== null ? `${Math.round(t)}°C (${Math.round(t * 9 / 5 + 32)}°F), ` : '';
       text.textContent = `${lead}${temp}${d.text}${note}`;
-      toggle.hidden = !sky.set(now);
+      toggle.hidden = !sky.set({ ...now, isDay: isDayNow(now) });
     };
 
     const preview = new URLSearchParams(location.search).get('weather');
