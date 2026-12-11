@@ -16,6 +16,7 @@
 
   const PX = 2;                 // one pixel of the drawing, in CSS px
   const FRAME_MS = 1000 / 30;   // a steady 30 fps is plenty for a 1-bit screen
+  const CALM_MS = 1000 / 10;    // clouds and stars alone move a pixel every few frames: 10 fps will do
   const FADE = 48;              // pixels at the bottom over which the sky dithers away
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   const RAD = Math.PI / 180;
@@ -147,6 +148,7 @@
       const w = Math.floor(rect.width / PX), h = Math.floor(rect.height / PX);
       if (!w || !h) return false;
       if (w === W && h === H) return true;
+      const sameWidth = w === W;
       W = w; H = h;
       canvas.width = W; canvas.height = H;
       canvas.style.width = `${W * PX}px`;
@@ -157,7 +159,8 @@
       // How much of each row has dithered away, in sixteenths: 0 up top, 16 at the very bottom.
       cut = new Uint8Array(H);
       for (let y = 0; y < H; y++) cut[y] = Math.round(clamp((y - (H - FADE)) / FADE, 0, 1) * 16);
-      populate();
+      // Only the height changed (the hero reflowed, say, as its fonts came in): leave the clouds and stars be.
+      populate(sameWidth);
       return true;
     }
 
@@ -184,7 +187,8 @@
       f.x = startX(0.6);
     }
 
-    function populate() {
+    function populate(keepSky = false) {
+      const kept = keepSky && { clouds, stars };
       drops = []; flakes = []; clouds = []; stars = [];
       if (!sky || !W) return;
       const area = W * H / 1000;
@@ -214,7 +218,11 @@
       }
       flakes.sort((a, b) => a.near - b.near);
 
-      if (sky.clouds) {
+      if (kept) {
+        clouds = kept.clouds;
+        for (const cl of clouds) cl.y = Math.min(cl.y, Math.max(1, H - FADE - cl.h));
+        stars = kept.stars.filter(s => s.y < H * 0.75);
+      } else if (sky.clouds) {
         const n = Math.max(sky.clouds, Math.round(W / 320 * [0, 1, 1.8, 3][sky.clouds]));
         const band = Math.max(12, Math.round(H * 0.32));
         for (let i = 0; i < n; i++) {
@@ -230,7 +238,7 @@
         clouds.sort((a, b) => a.v - b.v);   // slower ones are farther away: drawn first, passed in front of
       }
 
-      if (starry) {
+      if (starry && !kept) {
         const n = Math.round(area * STARS);
         for (let i = 0; i < n; i++) {
           stars.push({
@@ -409,7 +417,8 @@
     function tick(now) {
       raf = 0;
       if (!moving()) { last = 0; return; }
-      if (last && now - last < FRAME_MS - 4) { raf = requestAnimationFrame(tick); return; }
+      const calm = !sky.rain && !sky.snow && !sky.fog && !sky.storm;
+      if (last && now - last < (calm ? CALM_MS : FRAME_MS) - 4) { raf = requestAnimationFrame(tick); return; }
       const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = now;
       frame++;
