@@ -1066,19 +1066,31 @@
 
   /* ───────── weather ─────────
    * The sky over the front page follows the weather where I am (SITE.weather), from Open-Meteo,
-   * and the Now box says what it is. Kept for 30 minutes. ?weather=rain (etc.) previews a sky. */
+   * and the Now box says what it is. Fresh for 30 minutes; after that the last reading is still drawn
+   * straight away (up to 3 hours old) while a new one loads, so a slow or failed request never leaves
+   * the sky blank. ?weather=rain (etc.) previews a sky. */
   const WEATHER_TTL = 30 * 60 * 1000;
+  const WEATHER_STALE = 3 * 60 * 60 * 1000;
   const SKY_PREVIEWS = {
     clear: 0, 'clear-night': 0, cloudy: 2, overcast: 3, fog: 45, drizzle: 53,
     rain: 63, 'heavy-rain': 65, snow: 73, 'heavy-snow': 75, storm: 95,
   };
 
-  function loadWeather({ lat, lon }) {
-    const key = `weather:${lat},${lon}`;
+  const weatherKey = ({ lat, lon }) => `weather:${lat},${lon}`;
+
+  // The last reading kept, if it is young enough to draw: { now, fresh } or null.
+  function keptWeather(cfg) {
     try {
-      const kept = JSON.parse(store.get(key));
-      if (kept && Date.now() - kept.at < WEATHER_TTL) return Promise.resolve(kept.now);
-    } catch { /* nothing kept */ }
+      const kept = JSON.parse(store.get(weatherKey(cfg)));
+      const age = Date.now() - kept.at;
+      if (!Number.isFinite(kept.now.code) || !(age >= 0 && age < WEATHER_STALE)) return null;
+      return { now: kept.now, fresh: age < WEATHER_TTL };
+    } catch { return null; }
+  }
+
+  function fetchWeather(cfg) {
+    const { lat, lon } = cfg;
+    const key = weatherKey(cfg);
     const url = 'https://api.open-meteo.com/v1/forecast'
       + `?latitude=${lat}&longitude=${lon}&timezone=auto`
       + '&current=temperature_2m,weather_code,is_day,wind_speed_10m,wind_direction_10m';
@@ -1159,17 +1171,27 @@
       show({ code: SKY_PREVIEWS[preview], isDay: !preview.endsWith('-night'), windSpeed: 15, windDir: 260 }, ' (preview)');
     } else {
       let fetching = false;
+      let shown = false;
       const refresh = () => {
         if (fetching || document.hidden) return;
+        // Draw what we have at once; only go to the network when it has gone stale.
+        const kept = keptWeather(cfg);
+        if (kept && (!shown || kept.fresh)) { show(kept.now); shown = true; }
+        if (kept?.fresh) return;
         fetching = true;
-        loadWeather(cfg)
-          .then(show, () => { if (text.textContent.endsWith('…')) text.textContent = place; })
+        fetchWeather(cfg)
+          .then(now => { show(now); shown = true; }, () => {
+            // Offline or slow: keep whatever sky is up; only drop the "looking outside…" if there is none.
+            if (!shown) text.textContent = place;
+          })
           .finally(() => { fetching = false; });
       };
       refresh();
-      // Keep it current for anyone who leaves the tab open; the cache keeps this to one call per 30 minutes.
+      // Keep it current for anyone who leaves the tab open; the cache keeps this to one call per 30 minutes,
+      // and a failed call is tried again on the next tick or as soon as the connection comes back.
       setInterval(refresh, 5 * 60 * 1000);
       document.addEventListener('visibilitychange', refresh);
+      window.addEventListener('online', refresh);
     }
 
     return {
