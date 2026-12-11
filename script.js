@@ -195,7 +195,7 @@
     }
     function resetLens() {
       setLens('Up close', 'Hover over or tap the timeline.',
-        'Each bar is a chapter. The dashed lines are long-running engineering tracks.', null, false);
+        'Each bar is a chapter. The dashed lines highlight shipped work and recognition.', null, false);
     }
     function clear() {
       svg.classList.remove('dim');
@@ -348,7 +348,7 @@
         });
       });
 
-      /* Habits: dashed threads that started before the timeline does */
+      /* Tracks: dashed lines under the axis for shipped work & recognition */
       const vineAt = {};
       vines.forEach((vine, i) => {
         const y = vTop + i * G.V_STEP;
@@ -356,8 +356,6 @@
         g.append(
           svgEl('rect', { class: 'tl-hit', x: 0, y: y - (G.compact ? 22 : 12), width: W, height: G.compact ? 28 : 24 }),
           svgEl('line', { class: 'tl-vine-line', x1: X0, y1: y, x2: X1, y2: y, 'stroke-dasharray': HABIT_DASH[i % HABIT_DASH.length] }),
-          // A small arrowhead at the left: the habit runs back past 2020.
-          svgEl('path', { class: 'tl-vine-tail', d: `M${X0 - 6} ${y}l5 -4v8z` }),
           svgEl('text', G.compact ? { class: 'tl-vine-label', x: X0, y: y - 8 }
             : { class: 'tl-vine-label', x: X0 - 26, y: y + 4, 'text-anchor': 'end' }, vine.label));
         layers.vines.append(g);

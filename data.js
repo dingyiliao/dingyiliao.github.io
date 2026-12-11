@@ -220,46 +220,40 @@ window.LIFE = {
       key: 'university', name: 'University', start: '2018-09-01', end: '2022-06-30', span: '2018–2022', more: '#/about',
       blurb: 'B.Eng. in Electronic Information Engineering at Shanghai Institute of Technology.',
       leaves: [
-        { title: 'TI Cup Electronic Design Contest', year: '2020', text: 'Second Prize in the National Undergraduate Electronic Design Contest (TI Cup).' },
-        { title: 'Lanqiao Cup MCU Competition', year: '2021', text: 'Second Prize in the Lanqiao Cup Microcontroller Competition.' },
+        { title: 'Electronic Information Engineering', year: '2018–2022', text: 'Undergraduate studies in embedded systems, microcontrollers, and electronic design at Shanghai Institute of Technology.' },
       ],
     },
     {
       key: 'samsung', name: 'Samsung R&D (SRC-N)', start: '2023-06-01', end: '2026-05-31', span: 'Jun 2023 – May 2026', more: '#/projects',
       blurb: 'Tizen platform engineer working on Android on Tizen (AoT) TV system software and TV AIOS edge harness.',
       leaves: [
-        { title: 'Home Launcher C++ rewrite', year: '2023–2025', text: 'Rewrote the C# business layer in C++, cutting memory usage from 180 MB to 50 MB (-72%).' },
-        { title: 'BLE Tri-Mode Remote & WeChat Transfer', year: '2024–2025', text: 'Owned BLE GATT/HOGP Linux HID adapter (shipped via OTN in Mar 2025) and the C++/React WeChat Transfer suite.' },
-        { title: 'SRC-N Director’s Award & Best Programmer', year: '2024–2025', text: 'Recognized with Samsung Best Programmer Award, 2024 SRC-N Director’s Award, and 2025 top-tier performance review.' },
-        { title: 'AWE & CIIE 2025 Tech Support', year: '2025', text: 'Provided on-site technical support for Samsung TV showcases at AWE 2025 and CIIE 2025 in Shanghai.' },
-        { title: 'TV AIOS Edge Harness', year: '2025–2026', text: 'Built Rust OCI/crun tool sandbox, UDS/gRPC channel, and Skills Router (-30% token usage).' },
+        { title: 'Home Launcher & C++ Rewrite', year: '2023–2025', text: 'Designed the AoT TV Home Launcher framework and rewrote the C# business layer in C++, cutting memory usage from 180 MB to 50 MB (-72%).' },
+        { title: 'BLE Remote & WeChat Transfer', year: '2024–2025', text: 'Module owner for the BLE GATT/HOGP Linux HID remote adapter and the C++/React WeChat Transfer companion suite.' },
+        { title: 'TV AIOS Edge Harness', year: '2025–2026', text: 'Built the Rust OCI/crun tool sandbox, UDS/gRPC channel, and dynamic Skills Router (-30% token usage, -10s demo runtime).' },
       ],
     },
     {
       key: 'dsh', name: 'DSH Tooling', start: '2026-06-01', end: 'now', span: 'Jun 2026 – now', more: '#/projects',
       blurb: 'Building open-source Cordis bundles and plugins for DeepSeek Harness (DSH).',
       leaves: [
-        { title: 'MCP Settings & pi-ai OAuth Bundles', year: 'Sep – Nov 2026', text: 'dsh-bundle-mcp-settings and dsh-bundle-pi-ai-auth: zero-core-edit Cordis bundles for MCP servers and OAuth provider cards.' },
-        { title: 'SVG Diagrams & Local MLX Embeddings', year: 'Nov 2026', text: 'dsh-plugin-fence-code-renderer (Mermaid/PlantUML React SVGs) and dsh-plugin-mlx-local-embedding-server for Apple Silicon RAG.' },
-        { title: 'DSH PDF Reader Bundle', year: 'Dec 2026', text: 'dsh-bundle-pdf: agent-controlled PDF reader with annotations, OCR, translation, and disk-backed semantic search.' },
+        { title: 'Open-Source DSH Ecosystem', year: '2026–now', text: 'Five Cordis bundles and plugins on GitHub: PDF reader, Mermaid/PlantUML SVG renderer, local MLX embeddings, pi-ai OAuth, and MCP settings.' },
       ],
     },
   ],
 
   vines: [
-    { label: 'systems', title: 'Systems & Linux', text: 'C++, Rust, Android/Tizen internals, Linux HID/evdev/uinput, Binder/gRPC IPC, and performance tuning.', more: '#/projects' },
-    { label: 'ai agents', title: 'AI Agent Tooling', text: 'Agent loops, MCP, OCI tool sandboxes, context management, and coding-agent workflows.', more: '#/projects' },
+    { label: 'shipped', title: 'Shipped & Showcased', text: 'Key product launches, public showcases, and open-source releases.', more: '#/projects' },
+    { label: 'recognition', title: 'Awards & Certifications', text: 'Competition prizes, engineering awards, and algorithm certifications.', more: '#/about' },
   ],
 
   // Milestones. `vine` is the label of the track line the mark sits on.
   marks: [
-    { vine: 'systems', date: '2020-10-01', when: '2020', title: 'TI Cup Second Prize', text: 'Second Prize in the National Undergraduate Electronic Design Contest.' },
-    { vine: 'systems', date: '2021-06-01', when: '2021', title: 'Lanqiao Cup Second Prize', text: 'Second Prize in the Lanqiao Cup Microcontroller Competition.' },
-    { vine: 'systems', date: '2024-06-01', when: '2024', title: '72% memory reduction', text: 'Home Launcher C++ rewrite cut memory usage from 180 MB down to 50 MB.' },
-    { vine: 'systems', date: '2024-11-03', when: 'Nov 3, 2024', title: 'Samsung Algorithm Certification (Pro)', text: 'Earned Samsung Algorithm Certification at the Professional Level.' },
-    { vine: 'systems', date: '2025-03-14', when: 'Mar 14, 2025', title: 'BLE Tri-Mode Remote shipped', text: 'BLE GATT/HOGP & Linux HID/evdev/uinput remote adapter shipped via OTN and passed NRTA certification.' },
-    { vine: 'systems', date: '2025-11-05', when: '2025', title: 'AWE & CIIE 2025 Tech Support', text: 'Provided on-site technical support for Samsung TV showcases at AWE 2025 and CIIE 2025 in Shanghai.' },
-    { vine: 'ai agents', date: '2026-03-01', when: '2026', title: '30% fewer agent tokens', text: 'TV AIOS Skills Router & tool-calling optimization cut tokens by 30% and demo runtime by 10s.' },
-    { vine: 'ai agents', date: '2026-12-10', when: 'Dec 2026', title: '5 open-source DSH extensions', text: 'Shipped PDF reader, Mermaid/PlantUML SVG renderer, local MLX embedding server, pi-ai OAuth, and MCP Settings bundles on GitHub.' },
+    { vine: 'shipped', date: '2025-03-14', when: 'Mar 14, 2025', title: 'BLE Tri-Mode Remote shipped', text: 'BLE GATT/HOGP & Linux HID/evdev/uinput remote adapter shipped via OTN and passed NRTA certification.' },
+    { vine: 'shipped', date: '2025-11-05', when: '2025', title: 'AWE & CIIE 2025 Tech Support', text: 'Provided on-site technical support for Samsung TV showcases at AWE 2025 and CIIE 2025 in Shanghai.' },
+    { vine: 'shipped', date: '2026-12-10', when: 'Dec 2026', title: '5 open-source DSH extensions', text: 'Shipped PDF reader, Mermaid/PlantUML SVG renderer, local MLX embedding server, pi-ai OAuth, and MCP Settings bundles on GitHub.' },
+    { vine: 'recognition', date: '2020-10-01', when: '2020', title: 'TI Cup Second Prize', text: 'Second Prize in the National Undergraduate Electronic Design Contest.' },
+    { vine: 'recognition', date: '2021-06-01', when: '2021', title: 'Lanqiao Cup Second Prize', text: 'Second Prize in the Lanqiao Cup Microcontroller Competition.' },
+    { vine: 'recognition', date: '2024-11-03', when: 'Nov 3, 2024', title: 'Samsung Algorithm Certification (Pro)', text: 'Earned Samsung Algorithm Certification at the Professional Level.' },
+    { vine: 'recognition', date: '2025-06-01', when: '2024–2025', title: 'SRC-N Director’s Award & Best Programmer', text: 'Recognized with the 2024 SRC-N Director’s Award, Samsung Best Programmer Award, and 2025 top-tier performance review.' },
   ],
 };
