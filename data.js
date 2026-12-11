@@ -27,7 +27,7 @@ window.SITE = {
 
   // The Now box on the front page: [label, text]. Refresh it every month or two.
   now: [
-    ['Building', 'Extensions and companion tooling around DeepSeek Harness (DSH)'],
+    ['Building', 'Open-source DeepSeek Harness (DSH) extensions: PDF reader, SVG diagram renderer, local MLX embeddings, OAuth & MCP'],
     ['Background', 'Former Tizen platform engineer at Samsung R&D (SRC-N)'],
     ['Focus', 'Android/Linux systems, OCI sandboxes, and AI agent harnesses'],
   ],
@@ -148,14 +148,16 @@ window.SITE = {
 
   projects: [
     {
-      title: 'DeepSeek Harness (DSH) Agent Extensions',
-      meta: 'Open Source · 2026–now',
-      tags: ['Cordis', 'TypeScript', 'React', 'MCP', 'OAuth 2.0', 'PDFium', 'RAG'],
-      summary: 'Independently installable DSH Bundles built on Cordis, bridging Host/Client and Web/Desktop service injection, Settings Slots, and Remote RPC via Context/Fiber lifecycle management without modifying DSH core.',
+      title: 'DeepSeek Harness (DSH) Ecosystem',
+      meta: 'Open Source · 5 GitHub Repos',
+      tags: ['Cordis', 'TypeScript', 'React', 'MCP', 'OAuth 2.0', 'PDFium', 'Mermaid/PlantUML', 'MLX/RAG'],
+      summary: 'Open-source Cordis bundles and plugins for DeepSeek Harness—extending Host/Client services, Settings Slots, Markdown fences, and Remote RPC with zero modifications to DSH core.',
       highlights: [
-        'MCP Settings Bundle: manages stdio and Streamable HTTP servers with the official MCP Client, supporting config import/export, secret isolation, connection-level Fiber hot-swapping, and contribution APIs for default MCP configs.',
-        'pi-ai OAuth Bundle: brings provider login, logout, and credential management into the model settings page via Provider Card Slots and Remote Controllers, with /auth-* command fallbacks.',
-        'PDF Reader Bundle: native PDFium Worker for reading, annotating, navigating, and saving PDFs across DSH Web/Desktop, exposing in-session PDF tools to agents with OCR and multimodal page understanding, prebuilt cross-platform via GitHub CI.',
+        { label: 'dsh-bundle-pdf', href: 'https://github.com/dingyiliao/dsh-bundle-pdf', text: 'Agent-controlled PDF reader with annotations, bookmark & AcroForm editing, region OCR, translation, multi-passage Q&A, and disk-backed semantic search.' },
+        { label: 'dsh-plugin-fence-code-renderer', href: 'https://github.com/dingyiliao/dsh-plugin-fence-code-renderer', text: 'Renders Mermaid and PlantUML code fences (flowcharts, sequence, class, state, ER, component & use-case) as theme-aware React SVGs with safe streaming fallback.' },
+        { label: 'dsh-plugin-mlx-local-embedding-server', href: 'https://github.com/dingyiliao/dsh-plugin-mlx-local-embedding-server', text: 'Lifecycle-managed local Apple Silicon MLX embedding server (Qwen3-Embedding-0.6B-8bit) powering OpenAI-compatible /v1/embeddings for local RAG.' },
+        { label: 'dsh-bundle-pi-ai-auth', href: 'https://github.com/dingyiliao/dsh-bundle-pi-ai-auth', text: 'Provider-card OAuth sign-in/sign-out controls (settings.models.provider-card slot + Host RPC) and /auth-* fallback commands for pi-ai.' },
+        { label: 'dsh-bundle-mcp-settings', href: 'https://github.com/dingyiliao/dsh-bundle-mcp-settings', text: 'Manages multiple stdio and Streamable HTTP MCP servers from Settings → Plugins → MCP with incremental per-connection Cordis Fiber replacement.' },
       ],
     },
     {
@@ -234,9 +236,11 @@ window.LIFE = {
     },
     {
       key: 'dsh', name: 'DSH Tooling', start: '2026-06-01', end: 'now', span: 'Jun 2026 – now', more: '#/projects',
-      blurb: 'Building independent Cordis bundles and companion tooling on top of DeepSeek Harness (DSH).',
+      blurb: 'Building open-source Cordis bundles and plugins for DeepSeek Harness (DSH).',
       leaves: [
-        { title: 'MCP, OAuth & PDFium Bundles', year: '2026–now', text: 'Zero-core-modification Host/Client bundles for MCP settings, pi-ai OAuth, and agent-assisted PDF reading.' },
+        { title: 'MCP Settings & pi-ai OAuth Bundles', year: 'Sep – Nov 2026', text: 'dsh-bundle-mcp-settings and dsh-bundle-pi-ai-auth: zero-core-edit Cordis bundles for MCP servers and OAuth provider cards.' },
+        { title: 'SVG Diagrams & Local MLX Embeddings', year: 'Nov 2026', text: 'dsh-plugin-fence-code-renderer (Mermaid/PlantUML React SVGs) and dsh-plugin-mlx-local-embedding-server for Apple Silicon RAG.' },
+        { title: 'DSH PDF Reader Bundle', year: 'Dec 2026', text: 'dsh-bundle-pdf: agent-controlled PDF reader with annotations, OCR, translation, and disk-backed semantic search.' },
       ],
     },
   ],
@@ -252,5 +256,6 @@ window.LIFE = {
     { vine: 'systems', date: '2021-06-01', when: '2021', title: 'Lanqiao Cup Second Prize', text: 'Second Prize in the Lanqiao Cup Microcontroller Competition.' },
     { vine: 'systems', date: '2024-11-01', when: '2024', title: '72% memory reduction', text: 'Home Launcher C++ rewrite cut memory usage from 180 MB down to 50 MB.' },
     { vine: 'ai agents', date: '2026-03-01', when: '2026', title: '30% fewer agent tokens', text: 'TV AIOS Skills Router & tool-calling optimization cut tokens by 30% and demo runtime by 10s.' },
+    { vine: 'ai agents', date: '2026-12-10', when: 'Dec 2026', title: '5 open-source DSH extensions', text: 'Shipped PDF reader, Mermaid/PlantUML SVG renderer, local MLX embedding server, pi-ai OAuth, and MCP Settings bundles on GitHub.' },
   ],
 };

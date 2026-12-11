@@ -499,7 +499,18 @@
       if (proj.summary) item.append(el('p', { class: 'project-summary' }, proj.summary));
       if ((proj.highlights || []).length) {
         const ul = el('ul', { class: 'entries project-highlights' });
-        for (const h of proj.highlights) ul.append(el('li', {}, h));
+        for (const h of proj.highlights) {
+          const li = el('li');
+          if (typeof h === 'string') {
+            li.textContent = h;
+          } else if (h.href) {
+            const a = el('a', { href: h.href, target: '_blank', rel: 'noopener noreferrer' }, h.label || h.href);
+            li.append(a, document.createTextNode(h.text ? `: ${h.text}` : ''));
+          } else {
+            li.textContent = h.text || h.label || '';
+          }
+          ul.append(li);
+        }
         item.append(ul);
       }
       if ((proj.tags || []).length) {
