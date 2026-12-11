@@ -1,10 +1,10 @@
-/* Xinrui Zhou — a personal index, drawn as a 1-bit timeline.
+/* Dingyi Liao — a personal index, drawn as a 1-bit timeline.
  * No build step, no dependencies. */
 (() => {
   'use strict';
 
   const SITE = window.SITE || {};
-  const USER = SITE.github || 'xinrui-z';
+  const USER = SITE.github || 'dingyiliao';
   const NS = 'http://www.w3.org/2000/svg';
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -72,9 +72,7 @@
   // Pages, in menu order. The key is the hash route.
   const PAGES = [
     ['about', 'About'],
-    ['reading', 'Reading'],
-    ['kitchen', 'Kitchen'],
-    ['work', 'Chapters'],
+    ['projects', 'Projects'],
     ['visitors', 'Visitors'],
   ];
   const PAGE_NAME = Object.fromEntries(PAGES.map(([k, v]) => [`#/${k}`, v]));
@@ -197,7 +195,7 @@
     }
     function resetLens() {
       setLens('Up close', 'Hover over or tap the timeline.',
-        'Each bar is a chapter. The dashed lines are habits I’ve kept since before 2020.', null, false);
+        'Each bar is a chapter. The dashed lines are long-running engineering tracks.', null, false);
     }
     function clear() {
       svg.classList.remove('dim');
@@ -365,11 +363,11 @@
         layers.vines.append(g);
         vineAt[vine.label] = { y, g };
         track(g, `vine:${vine.label}`, 300 + i * 60);
-        examine(g, () => highlight([g, ...(g._marks || [])], g, 'Habit · since before 2020', vine.title, vine.text, vine.more),
-          `Habit: ${vine.title}. ${vine.text}`);
+        examine(g, () => highlight([g, ...(g._marks || [])], g, 'Track', vine.title, vine.text, vine.more),
+          `Track: ${vine.title}. ${vine.text}`);
       });
 
-      /* Personal bests, pinned to their habit on the day */
+      /* Milestones, pinned to their track on the date */
       marks.forEach((mark, i) => {
         const vine = vineAt[mark.vine];
         if (!vine) return;
@@ -383,9 +381,9 @@
         layers.marks.append(g);
         (vine.g._marks ||= []).push(g);
         track(g, `mark:${mark.vine}:${mark.date}`, 520 + i * 60);
-        const when = fmtDate.format(date);
-        examine(g, () => highlight([vine.g, g], g, `Personal best · ${when}`, mark.title, mark.text || ''),
-          `Personal best, ${when}: ${mark.title}. ${mark.text || ''}`);
+        const when = mark.when || fmtDate.format(date);
+        examine(g, () => highlight([vine.g, g], g, `Milestone · ${when}`, mark.title, mark.text || ''),
+          `Milestone, ${when}: ${mark.title}. ${mark.text || ''}`);
       });
 
       /* "Now" at the end of the axis: a blinking cursor */
@@ -452,7 +450,7 @@
   }
 
 
-  /* ───────── Masthead, Now, reading, kitchen ───────── */
+  /* ───────── Masthead, Now, Projects ───────── */
 
   function buildMastheads() {
     for (const head of document.querySelectorAll('[data-masthead]')) {
@@ -489,81 +487,28 @@
     card.replaceChildren(head, screen);
   }
 
-  function renderPersonalIndexes() {
-    const reading = document.querySelector('[data-reading-list]');
-    const kitchen = document.querySelector('[data-kitchen-list]');
-    if (reading) {
-      reading.replaceChildren(...(SITE.reading || []).map(book => {
-        const item = el('article', { class: 'reading-entry' });
-        item.append(el('h3', {}, book.title));
-        if (book.original) item.append(el('p', { class: 'reading-original', lang: 'zh' }, book.original));
-        item.append(el('p', { class: 'reading-author' }, book.author));
-        if (book.note) item.append(el('p', { class: 'reading-note' }, book.note));
-        return item;
-      }));
-    }
-    if (kitchen) {
-      const data = SITE.kitchen || {};
-      const groups = [
-        ['Dishes', data.dishes],
-        ['Buns and bread', data.pastries],
-        ['Dumplings and wontons', data.filled],
-      ].filter(([, list]) => (list || []).length);
-      const nodes = groups.map(([title, list]) => {
-        const section = el('section', { class: 'kitchen-group' });
-        const ul = el('ul');
-        for (const item of list) ul.append(el('li', {}, item));
-        section.append(el('h3', {}, title), ul);
-        return section;
-      });
-      if (data.favoriteFilling) {
-        const favorite = el('p', { class: 'kitchen-favorite' });
-        favorite.append(el('span', { class: 'mono' }, 'Favorite filling'), document.createTextNode(data.favoriteFilling));
-        nodes.push(favorite);
-      }
-      kitchen.replaceChildren(...nodes);
-    }
-  }
-
-
-  // The Chapters page, from the same LIFE.limbs that draw the timeline (newest first).
-  function renderChapters() {
-    const host = document.querySelector('[data-chapters]');
+  function renderProjects() {
+    const host = document.querySelector('[data-projects-list]');
     if (!host) return;
-    const life = window.LIFE || {};
-    const section = (label, title) => {
-      const sec = el('section', { class: 'work-sec' });
-      const h2 = el('h2');
-      h2.append(el('span', { class: 'sec-letter' }, label), document.createTextNode(` ${title}`));
-      sec.append(h2);
-      return sec;
-    };
-    const nodes = (life.limbs || [])
-      .filter(l => l.page)
-      .sort((a, b) => utc(b.start) - utc(a.start))
-      .map(({ page }) => {
-        const sec = section(page.label || '', page.title || '');
-        if (page.when) sec.append(el('p', { class: 'when' }, page.when));
-        if (page.text) sec.append(el('p', {}, page.text));
-        if ((page.list || []).length) {
-          const ul = el('ul', { class: 'entries timeline' });
-          for (const [when, text] of page.list) {
-            const li = el('li');
-            li.append(el('span', { class: 'mono' }, when), document.createTextNode(` ${text}`));
-            ul.append(li);
-          }
-          sec.append(ul);
-        }
-        return sec;
-      });
-    if ((life.awards || []).length) {
-      const sec = section('Awards', 'Recognition');
-      const ul = el('ul', { class: 'entries' });
-      for (const award of life.awards) ul.append(el('li', {}, award));
-      sec.append(ul);
-      nodes.push(sec);
-    }
-    host.replaceChildren(...nodes);
+    host.replaceChildren(...(SITE.projects || []).map(proj => {
+      const item = el('article', { class: 'project-entry' });
+      const head = el('div', { class: 'project-head' });
+      head.append(el('h3', {}, proj.title));
+      if (proj.meta) head.append(el('span', { class: 'project-meta' }, proj.meta));
+      item.append(head);
+      if (proj.summary) item.append(el('p', { class: 'project-summary' }, proj.summary));
+      if ((proj.highlights || []).length) {
+        const ul = el('ul', { class: 'entries project-highlights' });
+        for (const h of proj.highlights) ul.append(el('li', {}, h));
+        item.append(ul);
+      }
+      if ((proj.tags || []).length) {
+        const tags = el('ul', { class: 'project-tags' });
+        for (const t of proj.tags) tags.append(el('li', { class: 'mono' }, t));
+        item.append(tags);
+      }
+      return item;
+    }));
   }
 
 
@@ -1307,8 +1252,7 @@
   buildMastheads();
   renderAvatar();
   renderNow();
-  renderPersonalIndexes();
-  renderChapters();
+  renderProjects();
   buildFooters();
 
   const timeline = createTimeline(document.getElementById('timeline'), document.getElementById('lens'));
