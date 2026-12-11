@@ -229,8 +229,9 @@ window.LIFE = {
       blurb: 'Tizen platform engineer working on Android on Tizen (AoT) TV system software and TV AIOS edge harness.',
       leaves: [
         { title: 'Home Launcher C++ rewrite', year: '2023–2025', text: 'Rewrote the C# business layer in C++, cutting memory usage from 180 MB to 50 MB (-72%).' },
-        { title: 'BLE Tri-Mode Remote & WeChat Transfer', year: '2024', text: 'Owned BLE GATT/HOGP Linux HID adapter (shipped via OTN) and the C++/React WeChat Transfer suite.' },
+        { title: 'BLE Tri-Mode Remote & WeChat Transfer', year: '2024–2025', text: 'Owned BLE GATT/HOGP Linux HID adapter (shipped via OTN in Mar 2025) and the C++/React WeChat Transfer suite.' },
         { title: 'SRC-N Director’s Award & Best Programmer', year: '2024–2025', text: 'Recognized with Samsung Best Programmer Award, 2024 SRC-N Director’s Award, and 2025 top-tier performance review.' },
+        { title: 'AWE & CIIE 2025 Tech Support', year: '2025', text: 'Provided on-site technical support for Samsung TV showcases at AWE 2025 and CIIE 2025 in Shanghai.' },
         { title: 'TV AIOS Edge Harness', year: '2025–2026', text: 'Built Rust OCI/crun tool sandbox, UDS/gRPC channel, and Skills Router (-30% token usage).' },
       ],
     },
@@ -254,7 +255,10 @@ window.LIFE = {
   marks: [
     { vine: 'systems', date: '2020-10-01', when: '2020', title: 'TI Cup Second Prize', text: 'Second Prize in the National Undergraduate Electronic Design Contest.' },
     { vine: 'systems', date: '2021-06-01', when: '2021', title: 'Lanqiao Cup Second Prize', text: 'Second Prize in the Lanqiao Cup Microcontroller Competition.' },
-    { vine: 'systems', date: '2024-11-01', when: '2024', title: '72% memory reduction', text: 'Home Launcher C++ rewrite cut memory usage from 180 MB down to 50 MB.' },
+    { vine: 'systems', date: '2024-06-01', when: '2024', title: '72% memory reduction', text: 'Home Launcher C++ rewrite cut memory usage from 180 MB down to 50 MB.' },
+    { vine: 'systems', date: '2024-11-03', when: 'Nov 3, 2024', title: 'Samsung Algorithm Certification (Pro)', text: 'Earned Samsung Algorithm Certification at the Professional Level.' },
+    { vine: 'systems', date: '2025-03-14', when: 'Mar 14, 2025', title: 'BLE Tri-Mode Remote shipped', text: 'BLE GATT/HOGP & Linux HID/evdev/uinput remote adapter shipped via OTN and passed NRTA certification.' },
+    { vine: 'systems', date: '2025-11-05', when: '2025', title: 'AWE & CIIE 2025 Tech Support', text: 'Provided on-site technical support for Samsung TV showcases at AWE 2025 and CIIE 2025 in Shanghai.' },
     { vine: 'ai agents', date: '2026-03-01', when: '2026', title: '30% fewer agent tokens', text: 'TV AIOS Skills Router & tool-calling optimization cut tokens by 30% and demo runtime by 10s.' },
     { vine: 'ai agents', date: '2026-12-10', when: 'Dec 2026', title: '5 open-source DSH extensions', text: 'Shipped PDF reader, Mermaid/PlantUML SVG renderer, local MLX embedding server, pi-ai OAuth, and MCP Settings bundles on GitHub.' },
   ],
