@@ -1039,11 +1039,7 @@
     ]),
   };
 
-  const darkQuery = matchMedia('(prefers-color-scheme: dark)');
-  const isDark = () => {
-    const forced = document.documentElement.dataset.theme;
-    return forced ? forced === 'dark' : darkQuery.matches;
-  };
+  const isDark = () => document.documentElement.dataset.theme === 'dark';
   const savedTheme = store.get('theme');
   if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme;
 
@@ -1082,7 +1078,6 @@
       toggles.push(toggle);
       footer.replaceChildren(nav, stamp, toggle);
     }
-    darkQuery.addEventListener('change', paint);
     paint();
   }
 

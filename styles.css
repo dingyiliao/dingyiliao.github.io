@@ -12,16 +12,6 @@
   --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
   --tally: "Jersey 15", "Silkscreen", ui-monospace, monospace; /* the Visitors numbers: pixel, but 5 never reads as S */
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --paper: #0e0e0e;
-    --ink: #f0f0f0;
-    --ink-soft: #cccccc;
-    --muted: #9b9b9b;
-    --faint: #3c3c3c;
-  }
-}
 :root[data-theme="dark"] {
   color-scheme: dark;
   --paper: #0e0e0e;
